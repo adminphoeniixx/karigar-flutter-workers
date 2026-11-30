@@ -566,7 +566,9 @@ class _HomeTabState extends State<HomeTab> {
                 const SizedBox(height: 17),
                 SectionHeader(
                   context.tr('LATEST JOBS NEAR YOU'),
-                  action: context.tr('See all →'),
+                  // The dashboard is a short nearby-jobs preview. Open the
+                  // full listing for filters (including monthly wage range).
+                  action: context.tr('Filter jobs'),
                   onTap: widget.onBrowse,
                 ),
                 const SizedBox(height: 4),

@@ -24,7 +24,7 @@ class _JobsTabState extends State<JobsTab> {
   PaginationModel? pagination;
   String query = '';
   String cat = 'All';
-  String? filterState, filterCity, filterSkill;
+  String? filterState, filterCity, filterSkill, filterWageMin, filterWageMax;
   List<Job> apiJobs = [];
   List<String> categories = ['All'];
   List<String> states = [], skills = [];
@@ -57,6 +57,8 @@ class _JobsTabState extends State<JobsTab> {
     if (filterState != null) 'state': filterState,
     if (filterCity != null) 'city': filterCity,
     if (filterSkill != null) 'skill': filterSkill,
+    if (filterWageMin != null) 'wage_min': filterWageMin,
+    if (filterWageMax != null) 'wage_max': filterWageMax,
     if (showAll) 'all': 1,
     ...?position?.query,
   };
@@ -133,6 +135,8 @@ class _JobsTabState extends State<JobsTab> {
         selectedCity: filterCity,
         selectedCategory: cat == 'All' ? null : cat,
         selectedSkill: filterSkill,
+        selectedWageMin: filterWageMin,
+        selectedWageMax: filterWageMax,
       ),
     );
     if (result == null || !mounted) return;
@@ -140,6 +144,8 @@ class _JobsTabState extends State<JobsTab> {
       filterState = result['state'];
       filterCity = result['city'];
       filterSkill = result['skill'];
+      filterWageMin = result['wage_min'];
+      filterWageMax = result['wage_max'];
       cat = result['category'] ?? 'All';
     });
     await _load();
@@ -181,6 +187,8 @@ class _JobsTabState extends State<JobsTab> {
             'state',
             'city',
             'skill',
+            'wage_min',
+            'wage_max',
           ].any(filters.containsKey) &&
           _lastLoggedSearch != searchKey) {
         _lastLoggedSearch = searchKey;
@@ -192,6 +200,8 @@ class _JobsTabState extends State<JobsTab> {
               'state',
               'city',
               'skill',
+              'wage_min',
+              'wage_max',
             ].any(filters.containsKey),
             resultCount: response.jobs.length,
           ),
@@ -795,9 +805,12 @@ class JobsApiFilterSheet extends StatefulWidget {
     this.selectedCity,
     this.selectedCategory,
     this.selectedSkill,
+    this.selectedWageMin,
+    this.selectedWageMax,
   });
   final List<String> states, skills, categories;
   final String? selectedState, selectedCity, selectedCategory, selectedSkill;
+  final String? selectedWageMin, selectedWageMax;
   @override
   State<JobsApiFilterSheet> createState() => _JobsApiFilterSheetState();
 }
@@ -806,6 +819,8 @@ class _JobsApiFilterSheetState extends State<JobsApiFilterSheet> {
   String? state, city, category, skill;
   List<String> cities = [];
   bool loading = false;
+  late final TextEditingController wageMin;
+  late final TextEditingController wageMax;
 
   @override
   void initState() {
@@ -814,7 +829,16 @@ class _JobsApiFilterSheetState extends State<JobsApiFilterSheet> {
     city = widget.selectedCity;
     category = widget.selectedCategory;
     skill = widget.selectedSkill;
+    wageMin = TextEditingController(text: widget.selectedWageMin ?? '');
+    wageMax = TextEditingController(text: widget.selectedWageMax ?? '');
     if (state != null) _loadCities(state!, keepCity: true);
+  }
+
+  @override
+  void dispose() {
+    wageMin.dispose();
+    wageMax.dispose();
+    super.dispose();
   }
 
   Future<void> _loadCities(String value, {bool keepCity = false}) async {
@@ -869,6 +893,32 @@ class _JobsApiFilterSheetState extends State<JobsApiFilterSheet> {
             onChanged: (value) => setState(() => skill = value),
           ),
           const SizedBox(height: 14),
+          const FieldLabel('Monthly wage range (₹)'),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: wageMin,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  decoration: const InputDecoration(hintText: 'Minimum'),
+                ),
+              ),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 10),
+                child: AppText('to'),
+              ),
+              Expanded(
+                child: TextField(
+                  controller: wageMax,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  decoration: const InputDecoration(hintText: 'Maximum'),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
           const FieldLabel('State'),
           DropdownButtonFormField<String>(
             initialValue: state,
@@ -907,12 +957,32 @@ class _JobsApiFilterSheetState extends State<JobsApiFilterSheet> {
               const SizedBox(width: 10),
               Expanded(
                 child: FilledButton(
-                  onPressed: () => Navigator.pop(context, {
-                    'state': state,
-                    'city': city,
-                    'category': category,
-                    'skill': skill,
-                  }),
+                  onPressed: () {
+                    final min = num.tryParse(wageMin.text.trim());
+                    final max = num.tryParse(wageMax.text.trim());
+                    if (min != null && max != null && min > max) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: AppText(
+                            'Minimum wage cannot be greater than maximum wage.',
+                          ),
+                        ),
+                      );
+                      return;
+                    }
+                    Navigator.pop(context, {
+                      'state': state,
+                      'city': city,
+                      'category': category,
+                      'skill': skill,
+                      'wage_min': wageMin.text.trim().isEmpty
+                          ? null
+                          : wageMin.text.trim(),
+                      'wage_max': wageMax.text.trim().isEmpty
+                          ? null
+                          : wageMax.text.trim(),
+                    });
+                  },
                   child: const AppText('Apply'),
                 ),
               ),

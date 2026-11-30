@@ -97,6 +97,41 @@ class HomeApi extends WorkerApiService {
 }
 
 void main() {
+  test('application job uses an amount returned alongside the job', () {
+    final application = ApplicationModel.fromJson({
+      'id': 44,
+      'amount': 24000,
+      'wage_type': 'monthly',
+      'job': {
+        'id': 153,
+        'title': 'Handloom weaver',
+        'employer': {'id': 12, 'name': 'Jaipur Looms'},
+      },
+    });
+
+    expect(application.job?.wageLabel, '₹24,000 / monthly');
+  });
+
+  test('job wage label supports single amount payloads', () {
+    expect(
+      jobWageLabel({'amount': '18500', 'payment_type': 'monthly'}),
+      '₹18,500 / monthly',
+    );
+  });
+
+  test('job detail preserves coordinates sent as API decimal strings', () {
+    final job = ApiJobModel.fromJson({
+      'id': 153,
+      'title': 'Handloom weaver',
+      'latitude': '26.9124',
+      'longitude': '75.7873',
+      'employer': {'id': 12, 'name': 'Jaipur Looms'},
+    });
+
+    expect(job.latitude, 26.9124);
+    expect(job.longitude, 75.7873);
+  });
+
   testWidgets(
     'Home refresh sends fresh coordinates and keeps empty feed empty',
     (tester) async {

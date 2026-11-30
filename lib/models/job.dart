@@ -63,8 +63,8 @@ class Job {
         json['interview_mode_label'],
         jobModeValue(json['interview_mode'], fallback: 'on_site'),
       ),
-      latitude: (json['latitude'] as num?)?.toDouble(),
-      longitude: (json['longitude'] as num?)?.toDouble(),
+      latitude: jsonNullableDouble(json['latitude']),
+      longitude: jsonNullableDouble(json['longitude']),
       details: Map<String, dynamic>.from(json),
     );
   }

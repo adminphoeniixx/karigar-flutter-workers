@@ -195,9 +195,11 @@ sees every job. Paused jobs (employer's plan ran out) never appear.
 `feed.location`: `current` (from `lat`/`lng`) | `profile` | `city` | `none`.
 `feed.categories` empty: not filtered by category.
 
-**Search** (any of `q`, `state`, `city`, `category`, `skill`): the full
+**Search** (any of `q`, `state`, `city`, `category`, `skill`, `wage_min` or
+`wage_max`): the full
 Typesense search across every job, as before; `lat`/`lng`/`radius` filter by
-distance there. No `feed` block, and `distance_km` is `null`.
+distance there. `wage_min` and `wage_max` are optional monthly INR bounds.
+No `feed` block, and `distance_km` is `null`.
 
 **JobResource:** `id, title, category, skills, city, state, location_label,
 work_mode` (`on_site` | `remote` | `both`) and `work_mode_label`,

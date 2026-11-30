@@ -179,12 +179,22 @@ int jsonInt(dynamic value) =>
     value is num ? value.toInt() : int.tryParse('$value') ?? 0;
 double jsonDouble(dynamic value) =>
     value is num ? value.toDouble() : double.tryParse('$value') ?? 0;
+double? jsonNullableDouble(dynamic value) =>
+    value is num ? value.toDouble() : double.tryParse('$value');
 bool jsonBool(dynamic value) =>
     value == true || value == 1 || value == '1' || value == 'true';
 
 String jobWageLabel(Json json) {
-  final label = json['wage_label']?.toString().trim();
-  if (label != null && label.isNotEmpty) return label;
+  String? textValue(Iterable<String> keys) {
+    for (final key in keys) {
+      final value = json[key]?.toString().trim();
+      if (value != null && value.isNotEmpty) return value;
+    }
+    return null;
+  }
+
+  final label = textValue(['wage_label', 'salary_label', 'amount_label']);
+  if (label != null) return label;
 
   String? amount(dynamic value) {
     final raw = value?.toString().trim();
@@ -197,11 +207,29 @@ String jobWageLabel(Json json) {
     return plain.replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
   }
 
-  final minimum = amount(json['wage_min']);
-  final maximum = amount(json['wage_max']);
-  final wageType = json['wage_type']?.toString().trim();
+  dynamic firstValue(Iterable<String> keys) {
+    for (final key in keys) {
+      final value = json[key];
+      if (value != null && value.toString().trim().isNotEmpty) return value;
+    }
+    return null;
+  }
+
+  final minimum = amount(
+    firstValue(['wage_min', 'salary_min', 'min_wage', 'minimum_wage']),
+  );
+  final maximum = amount(
+    firstValue(['wage_max', 'salary_max', 'max_wage', 'maximum_wage']),
+  );
+  final singleAmount = amount(
+    firstValue(['wage', 'amount', 'wage_amount', 'salary', 'salary_amount']),
+  );
+  final wageType = textValue(['wage_type', 'salary_type', 'payment_type']);
   final suffix = wageType == null || wageType.isEmpty ? '' : ' / $wageType';
-  if (minimum == null && maximum == null) return 'Not disclosed';
+  if (minimum == null && maximum == null && singleAmount == null) {
+    return 'Not disclosed';
+  }
+  if (minimum == null && maximum == null) return '₹$singleAmount$suffix';
   if (minimum == null) return '₹$maximum$suffix';
   if (maximum == null || minimum == maximum) return '₹$minimum$suffix';
   return '₹$minimum – ₹$maximum$suffix';
@@ -306,8 +334,8 @@ class ApiJobModel {
     vacancies: jsonInt(json['vacancies']),
     description: json['description']?.toString() ?? '',
     createdAgo: json['created_ago']?.toString() ?? '',
-    latitude: (json['latitude'] as num?)?.toDouble(),
-    longitude: (json['longitude'] as num?)?.toDouble(),
+    latitude: jsonNullableDouble(json['latitude']),
+    longitude: jsonNullableDouble(json['longitude']),
     employer: EmployerModel.fromJson(jsonMap(json['employer'])),
     distanceKm: num.tryParse('${json['distance_km']}')?.toDouble(),
     experienceLabel: json['experience_label']?.toString() ?? '',
@@ -475,7 +503,7 @@ class ApplicationModel {
     statusLabel:
         json['status_label']?.toString() ?? json['status']?.toString() ?? '',
     createdAgo: json['created_ago']?.toString() ?? '',
-    job: json['job'] is Map ? ApiJobModel.fromJson(jsonMap(json['job'])) : null,
+    job: _applicationJob(json),
     statusChangedAt: json['status_changed_at']?.toString(),
     trackingSteps: jsonList(
       json['tracking_steps'],
@@ -488,6 +516,39 @@ class ApplicationModel {
         : null,
     canReview: jsonBool(json['can_review']),
   );
+}
+
+ApiJobModel? _applicationJob(Json application) {
+  final nested = application['job'];
+  if (nested is! Map) return null;
+  final job = jsonMap(nested);
+  const wageKeys = [
+    'wage_label',
+    'salary_label',
+    'amount_label',
+    'wage_min',
+    'wage_max',
+    'salary_min',
+    'salary_max',
+    'wage',
+    'amount',
+    'wage_amount',
+    'salary',
+    'salary_amount',
+    'wage_type',
+    'salary_type',
+    'payment_type',
+  ];
+  for (final key in wageKeys) {
+    final current = job[key];
+    if (current == null || current.toString().trim().isEmpty) {
+      final fallback = application[key];
+      if (fallback != null && fallback.toString().trim().isNotEmpty) {
+        job[key] = fallback;
+      }
+    }
+  }
+  return ApiJobModel.fromJson(job);
 }
 
 class InterviewModel {
