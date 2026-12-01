@@ -93,9 +93,9 @@ class Job {
     details: job.details,
   );
 
-  bool get isUrgent =>
-      jsonBool(details['urgent']) ||
-      details['hiring_urgency']?.toString() == 'immediate';
+  /// The server decides: the tag is only for plans that include it. When the
+  /// employer wants someone to join is not urgency.
+  bool get isUrgent => jsonBool(details['urgent']);
 }
 
 const jobs = [

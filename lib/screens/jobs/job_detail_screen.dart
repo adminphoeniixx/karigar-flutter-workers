@@ -142,6 +142,16 @@ class _JobDetailPageState extends State<JobDetailPage> {
     }
   }
 
+  Future<void> _emailEmployer(Job job) async {
+    final email = job.details['contact_email']?.toString().trim() ?? '';
+    final opened = await launchUrl(Uri(scheme: 'mailto', path: email));
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: AppText('Unable to open an email app.')),
+      );
+    }
+  }
+
   Future<void> _openInGoogleMaps(Job job) async {
     final query = job.latitude != null && job.longitude != null
         ? '${job.latitude},${job.longitude}'
@@ -225,6 +235,12 @@ class _JobDetailPageState extends State<JobDetailPage> {
       j,
       language: selectedLanguageCode.value,
     );
+    final fee = JobRequirements.feeRows(
+      j,
+      language: selectedLanguageCode.value,
+    );
+    // Company, email and address come only on jobs that take calls.
+    final contactRows = JobRequirements.contactRows(j);
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -320,10 +336,12 @@ class _JobDetailPageState extends State<JobDetailPage> {
                           : LucideIcons.handshake,
                       label: j.interviewModeLabel,
                     ),
-                    if (JobRequirements.feeLabel(j).isNotEmpty)
+                    if (JobRequirements.feeAmount(j).isNotEmpty)
                       JobDetailChip(
                         icon: LucideIcons.badgeIndianRupee,
-                        label: JobRequirements.feeLabel(j),
+                        label: context.trArgs('Joining fee: {amount}', {
+                          'amount': JobRequirements.feeAmount(j),
+                        }),
                       ),
                   ],
                 ),
@@ -358,7 +376,8 @@ class _JobDetailPageState extends State<JobDetailPage> {
                     ],
                   ),
                 ),
-                if (contactPhone?.isNotEmpty == true &&
+                if (contactRows.isEmpty &&
+                    contactPhone?.isNotEmpty == true &&
                     contactName?.isNotEmpty == true)
                   // Labelled: a bare "kaushal · Manager" read like stray text.
                   Padding(
@@ -394,6 +413,17 @@ class _JobDetailPageState extends State<JobDetailPage> {
                     padding: EdgeInsets.only(top: 14),
                     child: _RelocationNotice(),
                   ),
+                if (fee.isNotEmpty) ...[
+                  const SectionTitle('Joining fee or deposit'),
+                  JobRequirementsList(rows: fee),
+                ],
+                if (contactRows.isNotEmpty) ...[
+                  const SectionTitle('Contact details'),
+                  JobRequirementsList(
+                    rows: contactRows,
+                    links: {'Email': () => _emailEmployer(j)},
+                  ),
+                ],
                 // The employer's own perks. This used to be a fixed
                 // "Food, Accommodation" on every job.
                 if (perks.isNotEmpty) ...[
@@ -603,8 +633,15 @@ class _RelocationNotice extends StatelessWidget {
 }
 
 class JobRequirementsList extends StatelessWidget {
-  const JobRequirementsList({super.key, required this.rows});
+  const JobRequirementsList({
+    super.key,
+    required this.rows,
+    this.links = const {},
+  });
   final List<({String label, String value})> rows;
+
+  /// Rows that do something when tapped, by label.
+  final Map<String, VoidCallback> links;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -616,25 +653,34 @@ class JobRequirementsList extends StatelessWidget {
     child: Column(
       children: [
         for (var i = 0; i < rows.length; i++) ...[
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(
-                  width: 116,
-                  child: AppText(
-                    rows[i].label,
-                    style: const TextStyle(color: muted, fontSize: 12),
+          InkWell(
+            onTap: links[rows[i].label],
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: 116,
+                    child: AppText(
+                      rows[i].label,
+                      style: const TextStyle(color: muted, fontSize: 12),
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: Text(
-                    rows[i].value,
-                    style: const TextStyle(fontSize: 13, height: 1.35),
+                  Expanded(
+                    child: Text(
+                      rows[i].value,
+                      style: TextStyle(
+                        fontSize: 13,
+                        height: 1.35,
+                        color: links.containsKey(rows[i].label)
+                            ? context.brandText
+                            : null,
+                      ),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           if (i != rows.length - 1)
@@ -691,6 +737,8 @@ class JobRequirements {
       if (value.isNotEmpty) items.add((label: label, value: value));
     }
 
+    add('Qualification', _translated(list('qualifications'), language));
+    add('Certification', _translated(list('certifications'), language));
     add('English', _english(text('english'), text('english_label'), language));
     add('Age', text('age_label'));
     final languages = list('languages');
@@ -702,28 +750,85 @@ class JobRequirements {
     add('Karigars from', _reach(data, job.city, language));
     add('Working days', days());
     add('Interview', interview());
+    add('When to join', _joining(text('hiring_urgency'), language));
     add('Other requirements', text('other_requirements'));
     return items;
+  }
+
+  /// Suggested values in the app's language; the employer's own as written.
+  static String _translated(List<String> values, String language) =>
+      values.map((value) => translateAppText(value, language)).join(', ');
+
+  static String _joining(String value, String language) {
+    final label = const {
+      'asap': 'As soon as possible',
+      'soon': 'Within 1–2 weeks',
+      // What older jobs and the website call it.
+      'immediate': 'Within 1–2 weeks',
+      'can_wait': 'No hurry, can wait',
+    }[value];
+    return label == null ? '' : translateAppText(label, language);
+  }
+
+  /// What the karigar is asked to pay, why, and to whom.
+  static List<({String label, String value})> feeRows(
+    Job job, {
+    required String language,
+  }) {
+    final data = job.details;
+    String text(String key) => data[key]?.toString().trim() ?? '';
+    final amount = feeAmount(job);
+    if (amount.isEmpty) return const [];
+    // An "other" fee is explained in the employer's own words.
+    final note = text('worker_fee_note');
+    final purpose = text('worker_fee_purpose_label');
+    final receiver = text('worker_fee_receiver_label');
+    return [
+      (label: 'Amount', value: amount),
+      if (note.isNotEmpty)
+        (label: 'Reason', value: note)
+      else if (purpose.isNotEmpty)
+        (label: 'Reason', value: translateAppText(purpose, language)),
+      if (receiver.isNotEmpty)
+        (label: 'Paid to', value: translateAppText(receiver, language)),
+    ];
+  }
+
+  /// The contact block of a job that takes calls; empty for the others.
+  static List<({String label, String value})> contactRows(Job job) {
+    final data = job.details;
+    String text(String key) => data[key]?.toString().trim() ?? '';
+    final company = text('contact_company');
+    final email = text('contact_email');
+    final address = text('contact_address');
+    if (company.isEmpty && email.isEmpty && address.isEmpty) return const [];
+    final person = [
+      text('contact_name'),
+      text('contact_designation'),
+    ].where((value) => value.isNotEmpty).join(' · ');
+    return [
+      if (person.isNotEmpty) (label: 'Contact', value: person),
+      if (company.isNotEmpty) (label: 'Company', value: company),
+      if (email.isNotEmpty) (label: 'Email', value: email),
+      if (address.isNotEmpty) (label: 'Address', value: address),
+    ];
   }
 
   static bool relocationAllowed(Job job) =>
       jsonBool(job.details['relocation_allowed']);
 
-  static String feeLabel(Job job) {
+  /// "₹500", or empty when the job asks for no fee.
+  static String feeAmount(Job job) {
     final data = job.details;
-    final rawFee =
+    final raw =
         data['worker_fee_label'] ??
         data['worker_fee'] ??
         data['worker_fee_amount'] ??
         data['fee'];
-    final fee = rawFee is num
-        ? '₹${rawFee == rawFee.roundToDouble() ? rawFee.toInt() : rawFee}'
-        : rawFee?.toString().trim() ?? '';
-    final purpose = data['worker_fee_purpose_label']?.toString().trim() ?? '';
-    if (fee.isEmpty) return '';
-    return purpose.isEmpty
-        ? 'Joining fee: $fee'
-        : 'Joining fee: $fee · for $purpose';
+    final text = raw?.toString().trim() ?? '';
+    // The server sends "500.00".
+    final amount = num.tryParse(text);
+    return amount == null ? text : formatRupees(amount);
   }
 
   static String _english(String value, String label, String language) {
@@ -804,10 +909,24 @@ class JobRequirements {
           ? (match.group(2)?.trim() ?? '')
           : bonusType;
     }
-    final formattedAmount = bonusAmount.startsWith('₹')
+    final upper = num.tryParse(bonusAmount);
+    final formattedAmount = upper != null
+        ? formatRupees(upper)
+        : bonusAmount.startsWith('₹')
         ? bonusAmount
         : '₹$bonusAmount';
     final suffix = bonusType.isEmpty ? '' : ' · $bonusType';
+    final lower = num.tryParse('${data['incentive_min'] ?? ''}');
+    if (upper != null && lower != null && lower > 0 && lower <= upper) {
+      final range = lower == upper
+          ? formattedAmount
+          : '${formatRupees(lower)} – $formattedAmount';
+      return switch (language) {
+        'hi' => '+ महीने में $range बोनस$suffix',
+        'hinglish' => '+ Mahine mein $range bonus$suffix',
+        _ => '+ Bonus $range a month$suffix',
+      };
+    }
     return switch (language) {
       'hi' => '+ महीने में $formattedAmount तक बोनस$suffix',
       'hinglish' => '+ Mahine mein $formattedAmount tak bonus$suffix',
