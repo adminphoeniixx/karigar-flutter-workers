@@ -81,6 +81,15 @@ class _ApplicationsTabState extends State<ApplicationsTab>
     'Rejected',
     'Withdrawn',
   ];
+
+  // What the karigar reads: never "Rejected" (QA 3 Dec 2026).
+  static const filterLabels = {
+    'All': 'All',
+    'Pending': 'Applied',
+    'Accepted': 'Selected',
+    'Rejected': 'Not selected',
+    'Withdrawn': 'Withdrawn',
+  };
   int _page = 1, _lastPage = 1;
   bool _loadingMore = false;
 
@@ -346,7 +355,7 @@ class _ApplicationsTabState extends State<ApplicationsTab>
                           borderRadius: BorderRadius.circular(9),
                         ),
                         child: AppText(
-                          item,
+                          filterLabels[item] ?? item,
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: active ? context.foregroundColor : muted,
@@ -516,7 +525,17 @@ class _ApiApplicationCard extends StatelessWidget {
                       runSpacing: 6,
                       children: [
                         StatusPill(
-                          shortlisted ? 'Shortlisted' : application.statusLabel,
+                          // From the status itself, so an older server's
+                          // "Rejected" never reaches the karigar.
+                          shortlisted
+                              ? 'Shortlisted'
+                              : switch (application.status) {
+                                  'pending' => 'Applied',
+                                  'accepted' => 'Selected',
+                                  'rejected' => 'Not selected',
+                                  'withdrawn' => 'Withdrawn',
+                                  _ => application.statusLabel,
+                                },
                           background,
                           color,
                         ),

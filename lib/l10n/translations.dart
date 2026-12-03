@@ -63,17 +63,52 @@ const hinglishAppTextTranslations = <String, String>{
   'Exam fee': 'Exam fee',
   'Documentation': 'Documentation',
   'Unable to open an email app.': 'Email app nahi khul saka.',
+  'Selected': 'Select hue',
+  'Selected 🎉': 'Select hue 🎉',
+  'Not selected': 'Select nahi hue',
+  'Shortlisted': 'Shortlist hue',
+  'Withdrawn': 'Wapas liya',
+  'Not available': 'Available nahi',
+  'Available': 'Available',
+  'Saved': 'Saved',
+  'Not selected this time': 'Is baar select nahi hue',
+  'Press back again to exit': 'Bahar jaane ke liye phir se back dabayein',
+  'You': 'Aap',
+  'Employers’ AI can read your resume':
+      'Employer ka AI aapka resume padh sakta hai',
+  'We could not read the text in this PDF. Upload a clearer one.':
+      'Is PDF ka text padha nahi ja saka. Saaf PDF upload karein.',
+  'Uploaded {time}': 'Upload {time}',
+  'Karigars from farther away can also apply if they will move here':
+      'Door ke ya doosre shehar ke karigar bhi apply kar sakte hain, agar woh yahan aa kar kaam karein',
+  'Interview in person': 'Interview aamne-saamne',
+  'Interview on phone / video': 'Interview phone / video par',
+  'At workplace / Site': 'Kaam ki jagah / Site',
+  'Work from home': 'Ghar se kaam',
+  'Both (Site & Home)': 'Dono (Site aur Ghar)',
+  'You\'re hired! 🎉': 'Aapko job mil gayi! 🎉',
+  'New job posted': 'Nayi job aayi',
+  'Mason': 'Mistri',
+  'Carpenter': 'Carpenter',
+  'Painter': 'Painter',
+  'AC & Appliance Repair': 'AC & Appliance Repair',
+  'Labour / Helper': 'Labour / Helper',
+  'Welder': 'Welder',
+  'Driver': 'Driver',
+  'Jobs near': 'Paas ki jobs:',
+  'KYC': 'KYC',
+  'Freshers welcome': 'Freshers bhi chalenge',
 };
 
 const appTextTranslations = <String, Map<String, String>>{
   'hi': {
     "Available": "उपलब्ध",
-    "KYC": "केवाईसी",
+    "KYC": "KYC",
     "Find work near you": "पास में काम खोजें",
     "{count} jobs match your skills": "आपके कौशल से {count} नौकरियां मिलती हैं",
     "Find jobs": "नौकरी खोजें",
     "Tap the map to move the pin": "पिन हटाने के लिए मैप पर टैप करें",
-    "Jobs near": "इसके पास की नौकरियां:",
+    "Jobs near": "नज़दीकी नौकरियां:",
     "No job alerts or jobs while off":
         "बंद रहने पर नौकरी की सूचना या नौकरियां नहीं मिलेंगी",
     "Change ›": "बदलें ›",
@@ -300,7 +335,7 @@ const appTextTranslations = <String, Map<String, String>>{
     "Verified": "सत्यापित",
     "Rejected": "अस्वीकृत",
     "Accepted": "स्वीकृत",
-    "Shortlisted": "चयनित",
+    "Shortlisted": "शॉर्टलिस्ट हुए",
     "Withdrawn": "वापस लिया",
     "Aadhaar number": "आधार नंबर",
     "PAN number": "PAN नंबर",
@@ -345,8 +380,8 @@ const appTextTranslations = <String, Map<String, String>>{
     "Other requirements": "और ज़रूरतें",
     "Urgent hiring": "अर्जेंट भर्ती",
     "Part time": "पार्ट टाइम",
-    "Karigars from other cities who will move here can apply":
-        "दूसरे शहर के कारीगर, जो यहाँ आ सकें, अप्लाई कर सकते हैं",
+    "Karigars from farther away can also apply if they will move here":
+        "दूर के या दूसरे शहर के कारीगर भी अप्लाई कर सकते हैं, अगर वे यहाँ आकर काम करें",
     "Job description": "काम का विवरण",
     "Skills required": "जरूरी कौशल",
     "Perks & benefits": "सुविधाएं और लाभ",
@@ -595,8 +630,8 @@ const appTextTranslations = <String, Map<String, String>>{
     "Application submitted!": "आवेदन जमा हुआ!",
     "Under review": "समीक्षा चल रही है",
     "Decision": "निर्णय",
-    "Selected 🎉": "चयनित 🎉",
-    "Not selected": "चयनित नहीं",
+    "Selected 🎉": "चयन हुआ 🎉",
+    "Not selected": "चयन नहीं हुआ",
     "Job offer": "नौकरी का प्रस्ताव",
     "Interview": "इंटरव्यू",
     "Job": "नौकरी",
@@ -730,6 +765,29 @@ const appTextTranslations = <String, Map<String, String>>{
     'Exam fee': 'परीक्षा फ़ीस',
     'Documentation': 'कागज़ी कार्रवाई',
     'Unable to open an email app.': 'ईमेल ऐप नहीं खुल सका।',
+    "Selected": "चयन हुआ",
+    "Not available": "उपलब्ध नहीं",
+    "Saved": "सेव किए",
+    "Not selected this time": "इस बार चयन नहीं हुआ",
+    "Press back again to exit": "बाहर जाने के लिए फिर से बैक दबाएँ",
+    "You": "आप",
+    "Employers’ AI can read your resume":
+        "नियोक्ता का AI आपका रिज़्यूमे पढ़ सकता है",
+    "We could not read the text in this PDF. Upload a clearer one.":
+        "इस PDF का लिखा हुआ नहीं पढ़ा जा सका। साफ़ PDF अपलोड करें।",
+    "Uploaded {time}": "अपलोड {time}",
+    "Interview in person": "आमने-सामने इंटरव्यू",
+    "Interview on phone / video": "फ़ोन / वीडियो पर इंटरव्यू",
+    "You're hired! 🎉": "आपको नौकरी मिल गई! 🎉",
+    "New job posted": "नई नौकरी आई",
+    "Mason": "मिस्त्री",
+    "Carpenter": "बढ़ई",
+    "Painter": "पेंटर",
+    "AC & Appliance Repair": "AC और उपकरण मरम्मत",
+    "Labour / Helper": "मज़दूर / हेल्पर",
+    "Welder": "वेल्डर",
+    "Driver": "ड्राइवर",
+    "Freshers welcome": "नए लोग भी चलेंगे",
   },
   'ta': {
     "Available": "கிடைக்கிறேன்",
@@ -2999,7 +3057,7 @@ const appTextTranslations = <String, Map<String, String>>{
     "Verified": "पडताळलेले",
     "Rejected": "नाकारलेले",
     "Accepted": "स्वीकारलेले",
-    "Shortlisted": "निवडलेले",
+    "Shortlisted": "शॉर्टलिस्ट",
     "Withdrawn": "मागे घेतलेले",
     "Aadhaar number": "आधार क्रमांक",
     "PAN number": "PAN क्रमांक",
@@ -3455,6 +3513,22 @@ String translateAppText(String text, String language) {
 /// "2 months ago"). Translate these common labels too, so status cards don't
 /// switch back to English when the rest of the app is in Hindi.
 String _translateDynamicAppText(String text, String language) {
+  // Server sentences that carry a name or a job title (QA 3 Dec 2026: the
+  // hire and new-job notifications stayed English in Hindi).
+  final sentence = _translateServerSentence(text, language);
+  if (sentence != null) return sentence;
+  // "₹16,000 / month" from the server's wage label.
+  const perMonth = {
+    'hi': '/ महीना',
+    'hinglish': '/ mahina',
+    'mr': '/ महिना',
+    'ta': '/ மாதம்',
+    'te': '/ నెల',
+    'bn': '/ মাস',
+  };
+  if (text.endsWith(' / month') && perMonth[language] != null) {
+    return '${text.substring(0, text.length - 7)}${perMonth[language]}';
+  }
   if (language != 'hi') return text;
 
   if (text == 'Just now') return 'अभी';
@@ -3485,3 +3559,43 @@ final _normalizedAppTranslations = {
         entry.key.toLowerCase(): entry.value,
     },
 };
+
+/// The few server sentences with a name or title inside, in Hindi and
+/// Hinglish. Null when [text] is none of them.
+String? _translateServerSentence(String text, String language) {
+  if (language != 'hi' && language != 'hinglish') return null;
+  final hi = language == 'hi';
+
+  final newJob = RegExp(
+    r'^New job posted: "(.+)"(?: in (.+))?\.$',
+  ).firstMatch(text);
+  if (newJob != null) {
+    final title = newJob.group(1)!;
+    final place = newJob.group(2);
+    return hi
+        ? 'नई नौकरी: "$title"${place != null ? ' ($place में)' : ''}।'
+        : 'Nayi job: "$title"${place != null ? ' ($place mein)' : ''}.';
+  }
+
+  final hired = RegExp(r'^(.+) hired you for "(.+)"\.(.*)$').firstMatch(text);
+  if (hired != null) {
+    final rest = hired
+        .group(3)!
+        .trim()
+        .replaceAll(' / month', hi ? ' / महीना' : ' / mahina')
+        .replaceAll('Joining ', hi ? 'जॉइनिंग ' : 'Joining ');
+    return hi
+        ? '${hired.group(1)} ने आपको "${hired.group(2)}" के लिए चुना।${rest.isEmpty ? '' : ' $rest'}'
+        : '${hired.group(1)} ne aapko "${hired.group(2)}" ke liye chuna.${rest.isEmpty ? '' : ' $rest'}';
+  }
+
+  final notSelected = RegExp(
+    r'^Your application for "(.+)" was not selected this time\.',
+  ).firstMatch(text);
+  if (notSelected != null) {
+    return hi
+        ? '"${notSelected.group(1)}" के लिए इस बार आपका चयन नहीं हुआ। आवेदन करते रहें, रोज़ नई नौकरियां आती हैं।'
+        : '"${notSelected.group(1)}" ke liye is baar aapka selection nahi hua. Apply karte rahein, roz nayi jobs aati hain.';
+  }
+  return null;
+}

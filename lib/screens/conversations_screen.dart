@@ -210,6 +210,25 @@ class _ConversationsPageState extends State<ConversationsPage> {
                                             fontSize: 13,
                                           ),
                                         ),
+                                        if (c.lastMessage.isNotEmpty) ...[
+                                          const SizedBox(height: 2),
+                                          // The message itself is never
+                                          // translated, only "You:".
+                                          Text(
+                                            c.lastSentByMe
+                                                ? '${context.tr('You')}: ${c.lastMessage}'
+                                                : c.lastMessage,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              color: context.foregroundColor,
+                                              fontSize: 13,
+                                              fontWeight: c.unread > 0
+                                                  ? FontWeight.w700
+                                                  : FontWeight.w400,
+                                            ),
+                                          ),
+                                        ],
                                       ],
                                     ),
                                   ),

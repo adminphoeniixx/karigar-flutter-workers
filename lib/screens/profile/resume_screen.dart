@@ -159,13 +159,8 @@ class _ResumePageState extends State<ResumePage> {
                     AppText(
                       resume == null
                           ? 'A readable resume can improve your match score and chances of being shortlisted.'
-                          : context.trArgs(
-                              '{count} characters read from your resume • Uploaded {time}',
-                              {
-                                'count': '${resume!.characters}',
-                                'time': resume!.uploadedAgo,
-                              },
-                            ),
+                          // Plain words, not "385 characters read".
+                          : '${context.tr(resume!.characters > 0 ? 'Employers’ AI can read your resume' : 'We could not read the text in this PDF. Upload a clearer one.')} • ${context.trArgs('Uploaded {time}', {'time': resume!.uploadedAgo})}',
                       style: const TextStyle(color: muted, height: 1.4),
                     ),
                     const SizedBox(height: 16),

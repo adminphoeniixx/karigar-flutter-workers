@@ -121,8 +121,10 @@ class _LanguageDialogState extends State<_LanguageDialog> {
               if (saving) const LinearProgressIndicator(),
               for (final language in appLanguages)
                 ListTile(
-                  title: AppText(language.$2),
-                  subtitle: AppText(
+                  // Never translated: each language keeps its own name, and
+                  // its English one, so the way back is always readable.
+                  title: Text(language.$2),
+                  subtitle: Text(
                     language.$3,
                     style: const TextStyle(color: muted),
                   ),

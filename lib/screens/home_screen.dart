@@ -437,25 +437,10 @@ class _HomeTabState extends State<HomeTab> {
                   onAvailability: _setAvailability,
                 ),
                 const SizedBox(height: 10),
-                // Find jobs and Applied already have their own tabs (and
-                // Applied is in the strip below), so only the two pages
-                // without a tab get a shortcut here.
-                Row(
-                  children: [
-                    _QuickAction(
-                      LucideIcons.bookmark,
-                      context.tr('Saved Jobs'),
-                      () => _openPage(const SavedPage()),
-                    ),
-                    const SizedBox(width: 8),
-                    _QuickAction(
-                      LucideIcons.fileText,
-                      context.tr('My Resume'),
-                      () => _openPage(const ResumePage()),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
+                // One slim strip (QA 3 Dec 2026: the job list started two
+                // thirds down). Saved Jobs moved in here from its own pill,
+                // My Resume lives on Profile, and the "Profile complete" card
+                // only repeated the Profile tile.
                 _HomeStatStrip(
                   stats: [
                     _HomeStat(
@@ -464,6 +449,13 @@ class _HomeTabState extends State<HomeTab> {
                       value: stats['applications']?.toString() ?? '0',
                       label: context.tr('Applied'),
                       onTap: () => _openPage(const ApplicationsTab()),
+                    ),
+                    _HomeStat(
+                      icon: LucideIcons.bookmark,
+                      color: const Color(0xFF1D4ED8),
+                      value: stats['saved_jobs']?.toString() ?? '0',
+                      label: context.tr('Saved'),
+                      onTap: () => _openPage(const SavedPage()),
                     ),
                     if (dashboard['features'] is Map &&
                         (dashboard['features']
@@ -479,83 +471,6 @@ class _HomeTabState extends State<HomeTab> {
                     ),
                   ],
                 ),
-                // Nothing left to add once the profile is full and KYC is done;
-                // it used to keep asking for "skills & KYC" at 100%.
-                if (completion < 100 ||
-                    (dashboard['features']?['verification_enabled'] == true &&
-                        stats['kyc_status'] != 'verified')) ...[
-                  const SizedBox(height: 16),
-                  Container(
-                    padding: const EdgeInsets.all(15),
-                    decoration: BoxDecoration(
-                      color: context.brandTint,
-                      border: Border.all(
-                        color: context.isDark
-                            ? const Color(0xFF68402F)
-                            : const Color(0xFFFFC5B0),
-                      ),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Column(
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  AppText(
-                                    '${context.tr('Profile complete')}: $completion%',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                  SizedBox(height: 2),
-                                  AppText(
-                                    context.tr(
-                                      'Add skills & KYC to get more jobs',
-                                    ),
-                                    style: TextStyle(
-                                      color: muted,
-                                      fontSize: 12,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            FilledButton(
-                              style: FilledButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 14,
-                                  vertical: 9,
-                                ),
-                                minimumSize: Size.zero,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(11),
-                                ),
-                              ),
-                              onPressed: widget.onProfile,
-                              child: AppText(
-                                context.tr('Complete'),
-                                style: TextStyle(fontSize: 13),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(6),
-                          child: LinearProgressIndicator(
-                            value: completion / 100,
-                            minHeight: 7,
-                            backgroundColor: context.surfaceColor,
-                            color: brand,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
                 // The location row already says "Jobs near …", so it is the
                 // heading; "See all" sits under the list. Saves a row so jobs
                 // start in the top half of the screen.
@@ -714,7 +629,7 @@ class _HomeHero extends StatelessWidget {
             ),
             const SizedBox(width: 6),
             AppText(
-              context.tr('Available'),
+              context.tr(available ? 'Available' : 'Not available'),
               style: TextStyle(
                 color: Colors.white.withValues(alpha: .9),
                 fontSize: 12.5,
@@ -782,68 +697,6 @@ class _HomeHero extends StatelessWidget {
   );
 }
 
-/// One round shortcut under the top card.
-class _QuickAction extends StatelessWidget {
-  const _QuickAction(this.icon, this.label, this.onTap);
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  /// A slim pill (icon, label, arrow) so the job list starts higher.
-  @override
-  Widget build(BuildContext context) => Expanded(
-    child: Material(
-      color: context.surfaceColor,
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 48),
-          padding: const EdgeInsets.fromLTRB(8, 6, 10, 6),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: context.borderColor),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: context.brandTint,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(icon, color: context.brandText, size: 17),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: AppText(
-                    label,
-                    maxLines: 1,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-              Icon(
-                LucideIcons.chevronRight,
-                size: 16,
-                color: context.mutedText,
-              ),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
 class _HomeStat {
   const _HomeStat({
     required this.icon,
@@ -893,7 +746,7 @@ class _HomeStatStrip extends StatelessWidget {
 
   // Dark green/indigo were hard to read on the dark surface.
   Color _tone(BuildContext context, Color color) =>
-      context.isDark ? Color.lerp(color, Colors.white, .45)! : color;
+      context.isDark ? Color.lerp(color, Colors.white, .62)! : color;
 
   Widget _cell(BuildContext context, _HomeStat stat) => Semantics(
     button: stat.onTap != null,

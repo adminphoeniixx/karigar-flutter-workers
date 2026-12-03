@@ -136,6 +136,9 @@ class _JobsTabState extends State<JobsTab> {
   }
 
   Future<void> _openFilter() async {
+    // Closing the sheet handed focus back to the search box, and the
+    // keyboard popped up over the results (QA 3 Dec 2026).
+    FocusManager.instance.primaryFocus?.unfocus();
     final result = await showModalBottomSheet<Map<String, String?>>(
       context: context,
       showDragHandle: true,
@@ -151,6 +154,7 @@ class _JobsTabState extends State<JobsTab> {
         selectedRadius: radiusKm,
       ),
     );
+    if (mounted) FocusManager.instance.primaryFocus?.unfocus();
     if (result == null || !mounted) return;
     setState(() {
       filterState = result['state'];
@@ -159,12 +163,8 @@ class _JobsTabState extends State<JobsTab> {
       cat = result['category'] ?? 'All';
       radiusKm = int.tryParse(result['radius'] ?? '');
     });
+    // The list changing is the confirmation; no snackbar every time.
     await _load();
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: AppText('Job filters applied successfully.')),
-      );
-    }
   }
 
   Future<void> _load({bool refreshLocation = false}) async {

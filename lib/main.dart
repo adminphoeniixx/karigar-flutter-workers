@@ -552,7 +552,12 @@ class KarigarApp extends StatelessWidget {
         style: FilledButton.styleFrom(
           minimumSize: const Size(64, 44),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          // A textStyle without the family fell back to Roboto.
+          textStyle: const TextStyle(
+            fontFamily: 'Outfit',
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
@@ -562,7 +567,12 @@ class KarigarApp extends StatelessWidget {
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(64, 44),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          // A textStyle without the family fell back to Roboto.
+          textStyle: const TextStyle(
+            fontFamily: 'Outfit',
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),

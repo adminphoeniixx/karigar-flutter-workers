@@ -581,10 +581,15 @@ class ConversationModel {
     required this.otherParty,
     required this.unread,
     required this.lastMessageAt,
+    this.lastMessage = '',
+    this.lastSentByMe = false,
     this.job,
   });
   final int id, unread;
   final String otherParty, lastMessageAt;
+  // The latest message, for the list ("You: …" when the karigar sent it).
+  final String lastMessage;
+  final bool lastSentByMe;
   final ApiJobModel? job;
   factory ConversationModel.fromJson(Json j) => ConversationModel(
     id: jsonInt(j['id']),
@@ -596,6 +601,8 @@ class ConversationModel {
         'Employer',
     unread: jsonInt(j['unread']),
     lastMessageAt: j['last_message_at']?.toString() ?? '',
+    lastMessage: jsonMap(j['last_message'])['body']?.toString() ?? '',
+    lastSentByMe: jsonMap(j['last_message'])['sent_by_me'] == true,
     job: j['job'] is Map ? ApiJobModel.fromJson(jsonMap(j['job'])) : null,
   );
 }

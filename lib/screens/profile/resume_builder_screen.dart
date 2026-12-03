@@ -131,6 +131,9 @@ class _ResumeBuilderPageState extends State<ResumeBuilderPage> {
     }
     _baseline = _snapshot();
     if (mounted) setState(() => _loading = false);
+    // A saved resume opens on its preview step: draw it straight away
+    // instead of "Waiting for your resume" until Refresh (QA 3 Dec 2026).
+    if (mounted && _resume != null) unawaited(_refreshPreview());
   }
 
   /// The answers and the draft as last loaded or saved. Back compares

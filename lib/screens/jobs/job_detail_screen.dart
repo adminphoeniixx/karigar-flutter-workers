@@ -10,6 +10,9 @@ class JobDetailPage extends StatefulWidget {
 
 class _JobDetailPageState extends State<JobDetailPage> {
   bool saved = false, applied = false;
+  // The karigar's own application, once they applied: shown on the button
+  // ("Not selected", "Selected 🎉") instead of a bare "Applied ✓".
+  String? applicationStatus, applicationStatusLabel;
   bool loading = false;
   bool detailLoading = true;
   bool canApply = true;
@@ -42,6 +45,8 @@ class _JobDetailPageState extends State<JobDetailPage> {
           detailJob = Job.fromApi(response.job);
           saved = response.isSaved;
           applied = response.application != null;
+          applicationStatus = response.application?.status;
+          applicationStatusLabel = response.application?.statusLabel;
           canApply = response.canApply;
           verification = response.verification;
           employerRating = response.employerRating;
@@ -295,19 +300,23 @@ class _JobDetailPageState extends State<JobDetailPage> {
                   employerRating.count == 0
                       ? j.employer
                       : '${j.employer} · ★ ${employerRating.average.toStringAsFixed(1)} (${context.trArgs(employerRating.count == 1 ? '{count} review' : '{count} reviews', {'count': '${employerRating.count}'})})',
-                  style: const TextStyle(color: muted, fontSize: 12),
+                  // muted was too dim on the dark theme.
+                  style: TextStyle(color: context.mutedText, fontSize: 12),
                 ),
                 if (j.employerVerified)
                   const Padding(
                     padding: EdgeInsets.only(top: 6),
                     child: VerifiedEmployerBadge(),
                   ),
-                if (j.distanceKm != null)
+                // The card's distance first, so the page says the same.
+                if ((widget.job.distanceKm ?? j.distanceKm) != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
                     child: AppText(
                       context.trArgs('{distance} km away', {
-                        'distance': formatKm(j.distanceKm!),
+                        'distance': formatKm(
+                          (widget.job.distanceKm ?? j.distanceKm)!,
+                        ),
                       }),
                     ),
                   ),
@@ -538,7 +547,11 @@ class _JobDetailPageState extends State<JobDetailPage> {
                         // Only when the employer shares a number: on an
                         // "apply in the app" job the button just said the
                         // number was not available.
-                        if (contactPhone?.trim().isNotEmpty == true) ...[
+                        // Not once the application is closed: no calling
+                        // an employer who said no.
+                        if (contactPhone?.trim().isNotEmpty == true &&
+                            applicationStatus != 'rejected' &&
+                            applicationStatus != 'withdrawn') ...[
                           SizedBox(
                             width: 52,
                             height: 50,
@@ -561,7 +574,17 @@ class _JobDetailPageState extends State<JobDetailPage> {
                         Expanded(
                           child: PrimaryButton(
                             applied
-                                ? 'Applied ✓'
+                                ? switch (applicationStatus) {
+                                    'accepted' => 'Selected 🎉',
+                                    'rejected' => 'Not selected',
+                                    'withdrawn' => 'Withdrawn',
+                                    _
+                                        when (applicationStatusLabel ?? '')
+                                                .isNotEmpty &&
+                                            applicationStatus != 'pending' =>
+                                      applicationStatusLabel!,
+                                    _ => 'Applied ✓',
+                                  }
                                 : needsKyc
                                 ? 'Complete KYC'
                                 : canApply
@@ -623,7 +646,7 @@ class _RelocationNotice extends StatelessWidget {
         SizedBox(width: 8),
         Expanded(
           child: AppText(
-            'Karigars from other cities who will move here can apply',
+            'Karigars from farther away can also apply if they will move here',
             style: TextStyle(fontSize: 12.5, height: 1.35),
           ),
         ),

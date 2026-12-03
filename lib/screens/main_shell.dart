@@ -9,6 +9,8 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int tab = 0;
+  bool _exitArmed = false;
+  Timer? _exitTimer;
   int feedRefresh = 0;
   int unreadAlerts = 0;
   late final List<Widget?> _pages;
@@ -34,6 +36,7 @@ class _MainShellState extends State<MainShell> {
   @override
   void dispose() {
     _pushOpenSubscription?.cancel();
+    _exitTimer?.cancel();
     super.dispose();
   }
 
@@ -107,11 +110,29 @@ class _MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) {
-    // Back from another tab goes to Home first; only Home's back leaves.
+    // Back from another tab goes to Home first; on Home it takes a second
+    // press within 2 s to leave (one tap closed the app straight away).
     return PopScope(
-      canPop: tab == 0,
+      canPop: tab == 0 && _exitArmed,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _selectTab(0);
+        if (didPop) return;
+        if (tab != 0) {
+          _selectTab(0);
+          return;
+        }
+        setState(() => _exitArmed = true);
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: AppText(context.tr('Press back again to exit')),
+              duration: const Duration(seconds: 2),
+            ),
+          );
+        _exitTimer?.cancel();
+        _exitTimer = Timer(const Duration(seconds: 2), () {
+          if (mounted) setState(() => _exitArmed = false);
+        });
       },
       child: Scaffold(
         body: IndexedStack(
