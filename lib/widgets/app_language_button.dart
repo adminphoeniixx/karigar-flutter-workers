@@ -5,7 +5,8 @@ const appLanguages = [
   ('en', 'English', 'English'),
   ('hi', 'हिन्दी', 'Hindi'),
   ('mr', 'मराठी', 'Marathi'),
-  ('kn', 'ಕನ್ನಡ', 'Kannada'),
+  // Kannada is hidden until its catalogue is translated: picking it only
+  // showed English.
   ('te', 'తెలుగు', 'Telugu'),
   ('ta', 'தமிழ்', 'Tamil'),
   ('bn', 'বাংলা', 'Bangla'),

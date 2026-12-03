@@ -72,7 +72,11 @@ void main() {
 Future<void> _initializeApp() async {
   final preferences = await SharedPreferences.getInstance();
   // Hindi is the default until a worker chooses a different app language.
-  final savedLanguage = preferences.getString('app_locale') ?? 'hi';
+  var savedLanguage = preferences.getString('app_locale') ?? 'hi';
+  // A language taken out of the picker (Kannada) falls back to Hindi.
+  if (!appLanguages.any((language) => language.$1 == savedLanguage)) {
+    savedLanguage = 'hi';
+  }
   selectedLanguageCode.value = savedLanguage;
   // The theme used to live only on the server and was applied only when
   // Settings opened, so every app start came up light.
