@@ -433,7 +433,20 @@ class _StatusCard extends StatelessWidget {
   Widget build(BuildContext context) => AppCard(
     child: Column(
       children: [
-        const Icon(LucideIcons.shieldCheck, color: brand, size: 30),
+        // Green once verified, amber while waiting, red when rejected; it
+        // was orange whatever the status (QA 4 Dec 2026).
+        Icon(
+          existing?.status == 'rejected'
+              ? LucideIcons.shieldAlert
+              : LucideIcons.shieldCheck,
+          color: switch (existing?.status) {
+            'verified' => const Color(0xFF15803D),
+            'pending' => const Color(0xFFB45309),
+            'rejected' => const Color(0xFFBE123C),
+            _ => brand,
+          },
+          size: 30,
+        ),
         const SizedBox(height: 8),
         AppText(
           existing == null

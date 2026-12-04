@@ -475,10 +475,13 @@ class _HomeTabState extends State<HomeTab> {
                 // heading; "See all" sits under the list. Saves a row so jobs
                 // start in the top half of the screen.
                 const SizedBox(height: 6),
-                FeedLocationBar(
-                  location: feedLocation,
-                  onChanged: _loadDashboard,
-                ),
+                // Not while unavailable: there are no jobs to be near, and it
+                // read "Jobs near Current location" (QA 3 Dec 2026).
+                if (available)
+                  FeedLocationBar(
+                    location: feedLocation,
+                    onChanged: _loadDashboard,
+                  ),
                 const SizedBox(height: 8),
                 if (!available)
                   UnavailableJobsCard(onEnable: () => _setAvailability(true)),
@@ -597,22 +600,24 @@ class _HomeHero extends StatelessWidget {
       children: [
         Row(
           children: [
+            // Two lines rather than shrinking: in Tamil or Telugu one line
+            // scaled the text down to unreadable (QA 3 Dec 2026).
             Expanded(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: AlignmentDirectional.centerStart,
-                child: AppText(
-                  available
-                      ? context.trArgs('{count} jobs match your skills', {
-                          'count': jobCount,
-                        })
-                      : context.tr("You're hidden from employers"),
-                  maxLines: 1,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                  ),
+              child: AppText(
+                available
+                    ? (jobCount == '1'
+                          ? context.tr('1 job matches your skills')
+                          : context.trArgs('{count} jobs match your skills', {
+                              'count': jobCount,
+                            }))
+                    : context.tr("You're hidden from employers"),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 15,
+                  height: 1.2,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),

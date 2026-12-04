@@ -79,6 +79,9 @@ class WorkerApiService {
     'longitude': longitude,
     if (label?.trim().isNotEmpty == true) 'label': label!.trim(),
   });
+  /// Back to the pin on the karigar's profile (QA 4 Dec 2026).
+  Future<Map<String, dynamic>> useProfileFeedLocation() =>
+      _api.put(ApiConstants.feedLocation, {'profile': true});
   Future<Map<String, dynamic>> clearFeedLocation() =>
       _api.delete(ApiConstants.feedLocation);
   Future<Map<String, dynamic>> dashboard({

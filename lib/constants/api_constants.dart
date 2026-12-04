@@ -1,7 +1,13 @@
 class ApiConstants {
   ApiConstants._();
 
-  static const baseUrl = 'https://superkarigar.com/api/v1';
+  /// Live by default. A test build can point elsewhere with
+  /// `--dart-define=API_BASE_URL=http://127.0.0.1:8000/api/v1` (as in the
+  /// employer app); before 3 Dec 2026 every build talked to live.
+  static const baseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'https://superkarigar.com/api/v1',
+  );
 
   static const otpSend = '/auth/otp/send';
   static const otpVerify = '/auth/otp/verify';
@@ -37,9 +43,8 @@ class ApiConstants {
   static const conversations = '/conversations';
   static const preferences = '/preferences';
   static const sessions = '/auth/sessions';
-  static const support =
-      'https://superkarigar.com/api/v1/support?audience=worker';
-  static const legal = 'https://superkarigar.com/api/v1/legal';
+  static const support = '$baseUrl/support?audience=worker';
+  static const legal = '$baseUrl/legal';
 
   static String job(int jobId) => '$jobs/$jobId';
   static String applyToJob(int jobId) => '$jobs/$jobId/apply';

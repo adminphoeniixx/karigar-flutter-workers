@@ -245,7 +245,10 @@ class _JobDetailPageState extends State<JobDetailPage> {
       language: selectedLanguageCode.value,
     );
     // Company, email and address come only on jobs that take calls.
-    final contactRows = JobRequirements.contactRows(j);
+    final contactRows = JobRequirements.contactRows(
+      j,
+      language: selectedLanguageCode.value,
+    );
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -728,7 +731,7 @@ class JobRequirements {
         .toList();
     String days() {
       final values = list('work_days');
-      if (!hindi) return text('work_days_label');
+      if (!hindi) return _translatedDays(text('work_days_label'), language);
       if (values.length == 7) return 'हर दिन';
       const names = {
         'mon': 'सोम',
@@ -768,7 +771,9 @@ class JobRequirements {
     add('Languages', languages.join(', '));
     final assets = hindi
         ? list('assets').map(_hindiAsset).toList()
-        : list('asset_labels');
+        : list(
+            'asset_labels',
+          ).map((value) => translateAppText(value, language)).toList();
     add('Must have', assets.join(', '));
     add('Karigars from', _reach(data, job.city, language));
     add('Working days', days());
@@ -776,6 +781,16 @@ class JobRequirements {
     add('When to join', _joining(text('hiring_urgency'), language));
     add('Other requirements', text('other_requirements'));
     return items;
+  }
+
+  /// "Mon–Sat", "Every day", "Mon, Wed, Fri" in the app's language.
+  static String _translatedDays(String label, String language) {
+    if (language == 'en' || label.isEmpty) return label;
+    if (label == 'Every day') return translateAppText(label, language);
+    return label.replaceAllMapped(
+      RegExp(r'Mon|Tue|Wed|Thu|Fri|Sat|Sun'),
+      (m) => translateAppText(m.group(0)!, language),
+    );
   }
 
   /// Suggested values in the app's language; the employer's own as written.
@@ -818,7 +833,10 @@ class JobRequirements {
   }
 
   /// The contact block of a job that takes calls; empty for the others.
-  static List<({String label, String value})> contactRows(Job job) {
+  static List<({String label, String value})> contactRows(
+    Job job, {
+    String language = 'en',
+  }) {
     final data = job.details;
     String text(String key) => data[key]?.toString().trim() ?? '';
     final company = text('contact_company');
@@ -827,7 +845,9 @@ class JobRequirements {
     if (company.isEmpty && email.isEmpty && address.isEmpty) return const [];
     final person = [
       text('contact_name'),
-      text('contact_designation'),
+      // "Owner", "Manager"… in the app's language.
+      if (text('contact_designation').isNotEmpty)
+        translateAppText(text('contact_designation'), language),
     ].where((value) => value.isNotEmpty).join(' · ');
     return [
       if (person.isNotEmpty) (label: 'Contact', value: person),
@@ -857,12 +877,10 @@ class JobRequirements {
   static String _english(String value, String label, String language) {
     if (value.isEmpty) return label;
     if (language == 'hi') return _hindiEnglish(value);
-    if (language == 'hinglish') {
-      return const {'basic': 'Basic', 'good': 'Achhi', 'fluent': 'Fluent'}[value
-              .toLowerCase()] ??
-          label;
-    }
-    return label.isEmpty ? value : label;
+    final english = label.isNotEmpty
+        ? label
+        : value[0].toUpperCase() + value.substring(1);
+    return translateAppText(english, language);
   }
 
   static String _hindiEnglish(String value) =>
@@ -885,25 +903,31 @@ class JobRequirements {
         'certificate': 'ITI / ट्रेनिंग सर्टिफ़िकेट',
       }[value.toLowerCase()] ??
       value;
+  /// The value under "Karigars from": "Within 15 km" or "Anywhere in
+  /// Jaipur". Never the server's full "Karigars from anywhere in Jaipur",
+  /// which repeated the row's label (QA 3 Dec 2026).
   static String _reach(
     Map<String, dynamic> data,
     String city,
     String language,
   ) {
     final reach = data['reach']?.toString();
-    if (language == 'en') return data['reach_label']?.toString() ?? '';
     if (reach == 'nearby') {
-      final km = data['reach_km'] ?? 10;
-      return language == 'hi' ? '$km किमी के अंदर' : 'Within $km km';
+      final km = (data['reach_km'] ?? 10).toString();
+      return translateAppText(
+        'Within {km} km',
+        language,
+      ).replaceAll('{km}', km);
     }
     if (reach == 'city') {
       final name = data['reach_city']?.toString().trim();
       final place = name == null || name.isEmpty ? city : name;
-      return language == 'hi'
-          ? '${place.isEmpty ? 'शहर' : place} में कहीं से भी'
-          : 'Anywhere in ${place.isEmpty ? 'the city' : place}';
+      return translateAppText('Anywhere in {place}', language).replaceAll(
+        '{place}',
+        place.isEmpty ? translateAppText('the city', language) : place,
+      );
     }
-    return data['reach_label']?.toString() ?? '';
+    return '';
   }
 
   /// Uses the API label when possible and composes a locale-aware fallback for

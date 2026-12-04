@@ -330,43 +330,53 @@ class _ApplicationsTabState extends State<ApplicationsTab>
               color: context.subduedColor,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: filters.map((item) {
-                  final active = item == filter;
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 2),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(9),
-                      onTap: () {
-                        setState(() => filter = item);
-                        _load();
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 8,
-                          horizontal: 14,
-                        ),
-                        decoration: BoxDecoration(
-                          color: active
-                              ? context.surfaceColor
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(9),
-                        ),
-                        child: AppText(
-                          filterLabels[item] ?? item,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: active ? context.foregroundColor : muted,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
+            // The last tab ("Withdrawn") sat off-screen with nothing to
+            // say there was more; the right edge now fades (QA 4 Dec 2026).
+            child: ShaderMask(
+              shaderCallback: (bounds) => const LinearGradient(
+                colors: [Colors.black, Colors.black, Colors.transparent],
+                stops: [0, .9, 1],
+              ).createShader(bounds),
+              blendMode: BlendMode.dstIn,
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.only(right: 24),
+                child: Row(
+                  children: filters.map((item) {
+                    final active = item == filter;
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 2),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(9),
+                        onTap: () {
+                          setState(() => filter = item);
+                          _load();
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 8,
+                            horizontal: 14,
+                          ),
+                          decoration: BoxDecoration(
+                            color: active
+                                ? context.surfaceColor
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(9),
+                          ),
+                          child: AppText(
+                            filterLabels[item] ?? item,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: active ? context.foregroundColor : muted,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  );
-                }).toList(),
+                    );
+                  }).toList(),
+                ),
               ),
             ),
           ),
@@ -467,15 +477,22 @@ class _ApiApplicationCard extends StatelessWidget {
           (step) => step.key == 'shortlisted' && step.state == 'done',
         );
     final dark = context.isDark;
+    // Withdrawn is the karigar's own choice: grey, not the red of "Not
+    // selected" (QA 4 Dec 2026).
+    final withdrawn = status == 'withdrawn';
     final color = accepted || shortlisted
         ? (dark ? const Color(0xFF8FB487) : const Color(0xFF3F5C3A))
         : pending
         ? (dark ? const Color(0xFFE0B36A) : const Color(0xFF9A6413))
+        : withdrawn
+        ? (dark ? const Color(0xFFB8ADA3) : muted)
         : (dark ? const Color(0xFFF2A39E) : const Color(0xFFB3261E));
     final background = accepted || shortlisted
         ? context.greenTint
         : pending
         ? context.amberTint
+        : withdrawn
+        ? context.subduedColor
         : (dark ? const Color(0xFF3A1D1B) : const Color(0xFFFDECEB));
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -540,10 +557,10 @@ class _ApiApplicationCard extends StatelessWidget {
                           color,
                         ),
                         if (application.jobClosed)
-                          const StatusPill(
+                          StatusPill(
                             'Job closed',
-                            Color(0xFFF1F5F9),
-                            Color(0xFF475569),
+                            context.subduedColor,
+                            dark ? const Color(0xFFB8ADA3) : muted,
                           ),
                       ],
                     ),
@@ -554,7 +571,7 @@ class _ApiApplicationCard extends StatelessWidget {
                       children: [
                         Meta(LucideIcons.mapPin, job?.locationLabel ?? ''),
                         Meta(
-                          LucideIcons.indianRupee,
+                          LucideIcons.wallet,
                           job?.wageLabel ?? '',
                           bold: true,
                         ),
@@ -577,8 +594,14 @@ class _ApiApplicationCard extends StatelessWidget {
                       const SizedBox(height: 12),
                       _ApplicationInfo(
                         icon: LucideIcons.calendarCheck,
+                        // "site" in words; the raw mode showed before.
                         title:
-                            '${context.tr('Interview')} • ${context.tr(interview.mode)}',
+                            '${context.tr('Interview')} • ${context.tr(switch (interview.mode) {
+                              'site' => 'In person, at the workplace',
+                              'phone' => 'Over the phone',
+                              'video' => 'Video call',
+                              _ => 'The employer will confirm how',
+                            })}',
                         lines: [
                           interview.atLabel,
                           if (interview.note.isNotEmpty) interview.note,
@@ -793,6 +816,59 @@ class _ApplicationInfo extends StatelessWidget {
   );
 }
 
+/// A step's label on at most two lines, each shrunk to fit, so a long word
+/// (Tamil, Bangla) is never cut in the middle.
+class _StepLabel extends StatelessWidget {
+  const _StepLabel(this.text, {required this.style});
+  final String text;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = text
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty)
+        .toList();
+    final lines = <String>[];
+    if (words.length <= 1) {
+      lines.add(text);
+    } else {
+      // Two lines of about the same length.
+      var best = 1;
+      var bestGap = 1 << 30;
+      for (var cut = 1; cut < words.length; cut++) {
+        final gap =
+            (words.take(cut).join(' ').length -
+                    words.skip(cut).join(' ').length)
+                .abs();
+        if (gap < bestGap) {
+          bestGap = gap;
+          best = cut;
+        }
+      }
+      lines
+        ..add(words.take(best).join(' '))
+        ..add(words.skip(best).join(' '));
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final line in lines)
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              line,
+              maxLines: 1,
+              softWrap: false,
+              textAlign: TextAlign.center,
+              style: style,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
 class _ApplicationTracker extends StatelessWidget {
   const _ApplicationTracker({
     required this.steps,
@@ -820,9 +896,17 @@ class _ApplicationTracker extends StatelessWidget {
       final done = step.state == 'done' || applicationStatus == 'accepted';
       final current =
           step.state == 'current' && applicationStatus != 'accepted';
+      // A withdrawn application ends on a grey cross, not a green tick
+      // under a red pill (QA 3 Dec 2026).
+      final withdrawn =
+          step.key == 'decision' &&
+          (step.result == 'withdrawn' || applicationStatus == 'withdrawn');
       final rejected =
-          step.state == 'rejected' && applicationStatus != 'accepted';
-      final color = rejected
+          withdrawn ||
+          (step.state == 'rejected' && applicationStatus != 'accepted');
+      final color = withdrawn
+          ? context.mutedText
+          : rejected
           ? rose
           : done
           ? green
@@ -923,10 +1007,8 @@ class _ApplicationTracker extends StatelessWidget {
                   const SizedBox(height: 5),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 2),
-                    child: AppText(
-                      items[i].label,
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
+                    child: _StepLabel(
+                      context.tr(items[i].label),
                       style: TextStyle(
                         fontSize: 11,
                         height: 1.15,

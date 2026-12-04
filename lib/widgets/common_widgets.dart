@@ -359,7 +359,7 @@ class _ApplySheetState extends State<ApplySheet> {
       children: [
         AppText(
           widget.jobTitle?.trim().isNotEmpty == true
-              ? 'Apply for ${widget.jobTitle}'
+              ? context.trArgs('Apply for {title}', {'title': widget.jobTitle!})
               : 'Apply for this job',
           style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
         ),
@@ -770,8 +770,10 @@ class SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: 20, bottom: 10),
-    child: AppText(
-      text.toUpperCase(),
+    // Translated first, then capitalised: "JOB DESCRIPTION" is in no
+    // catalogue, "Job description" is in all of them.
+    child: Text(
+      context.tr(text).toUpperCase(),
       style: const TextStyle(
         color: muted,
         fontSize: 13,
@@ -1113,7 +1115,7 @@ class ApplicationCard extends StatelessWidget {
             spacing: 12,
             children: [
               Meta(LucideIcons.mapPin, 'Chennai'),
-              Meta(LucideIcons.indianRupee, '₹23,400/month', bold: true),
+              Meta(LucideIcons.wallet, '₹23,400/month', bold: true),
               Meta(LucideIcons.calendarDays, '10 Jul 2026'),
             ],
           ),

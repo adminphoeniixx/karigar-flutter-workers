@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api_client.dart';
 import 'device_token_service.dart';
+import 'worker_api_service.dart';
 
 /// Where a notification takes the worker, from the system tray or from Alerts.
 ///
@@ -61,6 +62,7 @@ class WorkerPushRoute {
   static const interviewTypes = <String>{
     'application.interview',
     'application.interview_reminder',
+    'application.interview_cancelled',
   };
 
   static final _jobUrl = RegExp(r'/jobs/(\d+)');
@@ -119,6 +121,24 @@ class PushNotificationService {
   Stream<WorkerPushDestination> get openedDestinations =>
       _openedDestinations.stream;
 
+  /// Bumped when a push arrives or is opened, so the Alerts badge refetches
+  /// its count (it went stale until Home or Alerts reloaded, QA 3 Dec 2026).
+  final alertsChanged = ValueNotifier<int>(0);
+  StreamSubscription<RemoteMessage>? _foregroundSubscription;
+
+  /// Marks the alert behind an opened push as read, then refreshes the badge.
+  Future<void> _markOpenedRead(Map<String, dynamic> data) async {
+    final id = data['notification_id']?.toString() ?? '';
+    if (id.isNotEmpty && ApiClient.instance.isAuthenticated) {
+      try {
+        await WorkerApiService().readNotification(id);
+      } catch (error) {
+        debugPrint('[FCM] Unable to mark alert read: $error');
+      }
+    }
+    alertsChanged.value++;
+  }
+
   /// Returns the route that launched a terminated app, at most once.
   WorkerPushDestination? takeInitialDestination() {
     final destination = _initialDestination;
@@ -133,6 +153,11 @@ class PushNotificationService {
       onError: (Object error) =>
           debugPrint('[FCM] Token refresh failed: $error'),
     );
+    _foregroundSubscription ??= FirebaseMessaging.onMessage.listen(
+      (_) => alertsChanged.value++,
+      onError: (Object error) =>
+          debugPrint('[FCM] Foreground handler failed: $error'),
+    );
     _openedSubscription ??= FirebaseMessaging.onMessageOpenedApp.listen(
       _handleOpenedMessage,
       onError: (Object error) =>
@@ -143,6 +168,9 @@ class PushNotificationService {
       final destination = initialMessage == null
           ? null
           : WorkerPushRoute.fromData(initialMessage.data);
+      if (initialMessage != null) {
+        unawaited(_markOpenedRead(initialMessage.data));
+      }
       if (destination != null) {
         _initialDestination ??= destination;
       }
@@ -165,6 +193,7 @@ class PushNotificationService {
   }
 
   void _handleOpenedMessage(RemoteMessage message) {
+    unawaited(_markOpenedRead(message.data));
     final destination = WorkerPushRoute.fromData(message.data);
     if (destination != null) {
       _openedDestinations.add(destination);

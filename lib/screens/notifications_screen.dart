@@ -24,6 +24,14 @@ class _NotificationsTabState extends State<NotificationsTab> {
   void initState() {
     super.initState();
     _load();
+    // A push that arrives while the list is open shows up in it.
+    PushNotificationService.instance.alertsChanged.addListener(_load);
+  }
+
+  @override
+  void dispose() {
+    PushNotificationService.instance.alertsChanged.removeListener(_load);
+    super.dispose();
   }
 
   int _page = 1, _lastPage = 1, _unread = 0;
@@ -142,28 +150,9 @@ class _NotificationsTabState extends State<NotificationsTab> {
     context,
   ).showSnackBar(SnackBar(content: AppText(message)));
 
-  String _localizedMessage(BuildContext context, String message) {
-    if (Localizations.localeOf(context).languageCode != 'hi') return message;
-    final match = RegExp(
-      r'^Your application for "(.+)" was (.+)\.$',
-    ).firstMatch(message);
-    if (match == null) return message;
-    final job = match.group(1)!;
-    final status = match.group(2)!;
-    return 'आपका "$job" के लिए आवेदन ${context.tr(status)} हो गया है।';
-  }
-
-  String _localizedCreatedAgo(BuildContext context, String value) {
-    if (Localizations.localeOf(context).languageCode != 'hi') return value;
-    final match = RegExp(r'^(\d+) months? ago$').firstMatch(value);
-    if (match != null) return '${match.group(1)} महीने पहले';
-    final days = RegExp(r'^(\d+) days? ago$').firstMatch(value);
-    if (days != null) return '${days.group(1)} दिन पहले';
-    final hours = RegExp(r'^(\d+) hours? ago$').firstMatch(value);
-    if (hours != null) return '${hours.group(1)} घंटे पहले';
-    if (value == 'Just now') return 'अभी';
-    return value;
-  }
+  // "15 minutes ago" in the app's language (all of them, not just Hindi).
+  String _localizedCreatedAgo(BuildContext context, String value) =>
+      context.tr(value);
 
   /// One icon per kind of alert, so a hire, a rejection and a chat no longer
   /// all look the same.
@@ -313,16 +302,35 @@ class _NotificationsTabState extends State<NotificationsTab> {
                                           crossAxisAlignment:
                                               CrossAxisAlignment.start,
                                           children: [
-                                            AppText(
-                                              _localizedMessage(
-                                                context,
-                                                note['message']?.toString() ??
-                                                    '',
+                                            // The alert's title: "Not
+                                            // selected this time", the chat
+                                            // sender (QA 3 Dec 2026).
+                                            if ((note['title']?.toString() ??
+                                                    '')
+                                                .isNotEmpty) ...[
+                                              AppText(
+                                                note['title'].toString(),
+                                                softWrap: true,
+                                                style: const TextStyle(
+                                                  fontWeight: FontWeight.w700,
+                                                ),
                                               ),
+                                              const SizedBox(height: 2),
+                                            ],
+                                            // The server sends it in the
+                                            // karigar's language (QA 4 Dec
+                                            // 2026); only the title is bold.
+                                            AppText(
+                                              note['message']?.toString() ?? '',
                                               softWrap: true,
                                               style: TextStyle(
                                                 height: 1.4,
-                                                fontWeight: unread
+                                                fontWeight:
+                                                    unread &&
+                                                        (note['title']
+                                                                    ?.toString() ??
+                                                                '')
+                                                            .isEmpty
                                                     ? FontWeight.w600
                                                     : FontWeight.w400,
                                               ),

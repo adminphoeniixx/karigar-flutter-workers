@@ -22,7 +22,12 @@ class AppLanguageButton extends StatelessWidget {
     icon: const Icon(LucideIcons.languages, size: 21),
     onPressed: () => showDialog<void>(
       context: context,
-      builder: (_) => _LanguageDialog(saveLocale: saveLocale),
+      // Signed out (login screen): kept on this phone only; there is no
+      // account to save it to yet.
+      builder: (_) => _LanguageDialog(
+        saveLocale: saveLocale,
+        persistLocally: !ApiClient.instance.isAuthenticated,
+      ),
     ),
   );
 }
@@ -62,16 +67,11 @@ class _LanguageDialogState extends State<_LanguageDialog> {
     Navigator.pop(context);
 
     try {
-      // Hinglish is an app-only display preference; the worker API accepts
-      // only its standard locale codes.
-      // The server stores Hinglish as Hindi; retain the Hinglish code locally
-      // so this device keeps the Roman-Hindi UI choice.
+      // The server takes "hinglish" too, and now writes alerts and pushes in
+      // the saved language, so Hinglish is saved as itself: saved as Hindi,
+      // a Hinglish karigar got Devanagari alerts (QA 4 Dec 2026).
       late final String saved;
       if (widget.persistLocally) {
-        saved = selectedCode;
-      } else if (selectedCode == 'hinglish') {
-        await (widget.saveLocale?.call('hi') ??
-            WorkerApiService().setLocale('hi'));
         saved = selectedCode;
       } else {
         saved =
@@ -90,6 +90,9 @@ class _LanguageDialogState extends State<_LanguageDialog> {
         selectedLanguageCode.value = saved;
         appLocale.value = _localeForLanguage(saved);
       }
+      // Server text (alerts, statuses) comes in the new language from now on;
+      // the tabs reload it.
+      if (!widget.persistLocally) languageSaved.value++;
     } catch (exception) {
       // Do not leave the UI in a language that could not be saved or synced.
       selectedLanguageCode.value = previousCode;

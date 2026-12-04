@@ -156,6 +156,25 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ),
         ),
+        // Language here as well as on Home, like the employer app and as
+        // the Help FAQ says (QA 3 Dec 2026).
+        ValueListenableBuilder<String>(
+          valueListenable: selectedLanguageCode,
+          builder: (context, code, _) => MenuRow(
+            LucideIcons.languages,
+            context.tr('Language'),
+            appLanguages
+                .firstWhere(
+                  (language) => language.$1 == code,
+                  orElse: () => appLanguages[1],
+                )
+                .$2,
+            () => showDialog<void>(
+              context: context,
+              builder: (_) => const _LanguageDialog(),
+            ),
+          ),
+        ),
         MenuRow(
           LucideIcons.moon,
           context.tr('Dark theme'),

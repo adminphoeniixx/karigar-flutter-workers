@@ -116,6 +116,9 @@ class _LoginPageState extends State<LoginPage> {
           onPressed: otp ? _changeNumber : () => Navigator.maybePop(context),
           icon: const Icon(LucideIcons.arrowLeft),
         ),
+        // The language can be changed before signing in too, not only in
+        // the first-launch prompt (QA 3 Dec 2026).
+        actions: const [AppLanguageButton(), SizedBox(width: 12)],
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),

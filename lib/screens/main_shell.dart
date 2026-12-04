@@ -7,13 +7,19 @@ class MainShell extends StatefulWidget {
   State<MainShell> createState() => _MainShellState();
 }
 
-class _MainShellState extends State<MainShell> {
+class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   int tab = 0;
   bool _exitArmed = false;
   Timer? _exitTimer;
   int feedRefresh = 0;
   int unreadAlerts = 0;
   late final List<Widget?> _pages;
+  // A tab's page is rebuilt (and reloads from the server) when its
+  // generation goes up.
+  final _generation = List<int>.filled(5, 0);
+  DateTime? _pausedAt;
+  // Opened from an alert: Back returns to Alerts, not Home (QA 4 Dec 2026).
+  int? _backTab;
   StreamSubscription<WorkerPushDestination>? _pushOpenSubscription;
 
   @override
@@ -24,6 +30,14 @@ class _MainShellState extends State<MainShell> {
     _builtAt[0] = DateTime.now();
     _pushOpenSubscription = PushNotificationService.instance.openedDestinations
         .listen(_openPushDestination);
+    WidgetsBinding.instance.addObserver(this);
+    PushNotificationService.instance.alertsChanged.addListener(_refreshUnread);
+    languageSaved.addListener(_reloadAll);
+    // Hinglish used to be saved on the server as Hindi; save it as itself
+    // once, so alerts and pushes come in Roman Hinglish.
+    if (selectedLanguageCode.value == 'hinglish') {
+      WorkerApiService().setLocale('hinglish').ignore();
+    }
     final initialDestination = PushNotificationService.instance
         .takeInitialDestination();
     if (initialDestination != null) {
@@ -35,6 +49,11 @@ class _MainShellState extends State<MainShell> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    languageSaved.removeListener(_reloadAll);
+    PushNotificationService.instance.alertsChanged.removeListener(
+      _refreshUnread,
+    );
     _pushOpenSubscription?.cancel();
     _exitTimer?.cancel();
     super.dispose();
@@ -49,13 +68,63 @@ class _MainShellState extends State<MainShell> {
     );
   }
 
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) _pausedAt = DateTime.now();
+    if (state != AppLifecycleState.resumed) return;
+    _refreshUnread();
+    // Back after a while: Home showed the old distances and Alerts the old
+    // times until a pull-to-refresh (QA 4 Dec 2026).
+    final pausedAt = _pausedAt;
+    _pausedAt = null;
+    if (pausedAt != null &&
+        DateTime.now().difference(pausedAt) > feedRefreshAfter) {
+      _reloadAll();
+    }
+  }
+
+  /// The tab on screen loads again now, the others when next shown. After a
+  /// language change (server text) or a long time away.
+  void _reloadAll() {
+    if (!mounted) return;
+    setState(() {
+      for (var index = 0; index < _pages.length; index++) {
+        if (index == tab) {
+          _generation[index]++;
+          if (index <= 1) feedRefresh++;
+          _pages[index] = _buildPage(index);
+          _builtAt[index] = DateTime.now();
+        } else {
+          _pages[index] = null;
+          _builtAt.remove(index);
+        }
+      }
+    });
+  }
+
+  /// The badge's count from the server: after a push, an opened push, or
+  /// coming back to the app.
+  Future<void> _refreshUnread() async {
+    try {
+      final page = await WorkerApiService().notifications(page: 1);
+      _setUnread((page['unread'] as num?)?.toInt() ?? unreadAlerts);
+    } catch (_) {
+      // Offline: keep the old count.
+    }
+  }
+
   void _setUnread(int value) {
     if (mounted && unreadAlerts != value) {
       setState(() => unreadAlerts = value);
     }
   }
 
-  Widget _buildPage(int index) {
+  Widget _buildPage(int index) => KeyedSubtree(
+    key: ValueKey('tab-$index-${_generation[index]}'),
+    child: _page(index),
+  );
+
+  Widget _page(int index) {
     return switch (index) {
       0 => HomeTab(
         refreshToken: feedRefresh,
@@ -72,7 +141,10 @@ class _MainShellState extends State<MainShell> {
       2 => const ApplicationsTab(),
       3 => NotificationsTab(
         onUnreadChanged: _setUnread,
-        onApplicationsRequested: () => _selectTab(2),
+        onApplicationsRequested: () {
+          _selectTab(2);
+          _backTab = 3;
+        },
       ),
       4 => const ProfileTab(),
       _ => const SizedBox.shrink(),
@@ -92,6 +164,7 @@ class _MainShellState extends State<MainShell> {
   }
 
   void _selectTab(int value) {
+    _backTab = null;
     if (value == tab) return;
     if (value == 0 || value == 1) {
       final builtAt = _builtAt[value];
@@ -102,8 +175,16 @@ class _MainShellState extends State<MainShell> {
         _pages[value] = _buildPage(value);
         _builtAt[value] = DateTime.now();
       }
-    } else {
-      _pages[value] ??= _buildPage(value);
+    } else if (_pages[value] == null) {
+      // Built again after a reload: a fresh state, so it asks the server.
+      _generation[value]++;
+      _pages[value] = _buildPage(value);
+    } else if (value == 3 || value == 4) {
+      // Alerts are cheap and change behind the karigar's back (times, new
+      // alerts, read state): fresh each time the tab is opened. Profile too,
+      // so it opens at the top, not where it was last scrolled (QA 4 Dec).
+      _generation[value]++;
+      _pages[value] = _buildPage(value);
     }
     setState(() => tab = value);
   }
@@ -117,7 +198,7 @@ class _MainShellState extends State<MainShell> {
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
         if (tab != 0) {
-          _selectTab(0);
+          _selectTab(_backTab ?? 0);
           return;
         }
         setState(() => _exitArmed = true);
@@ -256,12 +337,22 @@ class _NavItem extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 3),
-              AppText(
-                label,
-                style: TextStyle(
-                  color: active ? brand : muted,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
+              // One line, shrunk to fit: Tamil "Applied" wrapped to three
+              // lines into the system bar (QA 3 Dec 2026).
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: TextStyle(
+                      color: active ? brand : muted,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ),
             ],

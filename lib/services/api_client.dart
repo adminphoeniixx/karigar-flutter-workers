@@ -252,6 +252,7 @@ class ApiClient {
     Map<String, dynamic>? body,
   }) async {
     _logRequest(method, uri, body);
+    final sentWith = _token;
     final http.Response response;
     try {
       response = await request().timeout(requestTimeout);
@@ -260,6 +261,15 @@ class ApiClient {
       throw transportError(error);
     }
     _logResponse(method, uri, response);
+    // A 401 for a session the worker has just ended (logout cleared or
+    // swapped the token while this was on its way) is expected: the screen
+    // that asked is being closed. Never complete it, or that screen flashes
+    // the server's "Unauthenticated." after "Logged out successfully."
+    // (QA 3 Dec 2026). A 401 on a live session still surfaces as before.
+    if (response.statusCode == 401 && (_token == null || _token != sentWith)) {
+      debugPrint('[API] $method $uri -> 401 after sign-out, ignored');
+      return Completer<Map<String, dynamic>>().future;
+    }
     return _decode(response);
   }
 

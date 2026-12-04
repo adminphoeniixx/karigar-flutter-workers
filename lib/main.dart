@@ -35,6 +35,7 @@ part 'widgets/localized_text.dart';
 part 'widgets/image_source_picker.dart';
 part 'widgets/profile_options_picker.dart';
 part 'l10n/translations.dart';
+part 'l10n/extra_translations.dart';
 part 'screens/splash_screen.dart';
 part 'screens/auth/onboarding_screen.dart';
 part 'screens/auth/login_screen.dart';
@@ -148,15 +149,26 @@ Future<void> rememberAppTheme(ThemeMode mode) async {
 final appLocale = ValueNotifier<Locale>(const Locale('hi'));
 final selectedLanguageCode = ValueNotifier<String>('hi');
 final profileAvatarUrl = ValueNotifier<String?>(null);
+
+/// Bumped once a new language is saved on the server, so the tabs fetch
+/// their server text (alerts, statuses) again in that language.
+final languageSaved = ValueNotifier<int>(0);
 // MaterialApp can rebuild while a new locale is applied. Keep this launch-only
 // flag outside that subtree so choosing a language never opens a second dialog.
 bool _hasShownStartupLanguagePrompt = false;
 const _languagePromptSeenKey = 'language_prompt_seen';
 
+/// Hinglish: Hindi for Material's own strings (dates, pickers), but a locale
+/// of its own (Latin script), so switching Hindi ↔ Hinglish changes the
+/// locale and every `const AppText` rebuilds. With plain `hi` for both, the
+/// cached tabs kept their Devanagari titles in Hinglish (QA 4 Dec 2026).
+const _hinglishLocale = Locale.fromSubtags(
+  languageCode: 'hi',
+  scriptCode: 'Latn',
+);
+
 Locale _localeForLanguage(String code) =>
-    // Material's framework strings do not have a Hinglish locale. Hindi keeps
-    // date/number controls familiar while app copy uses the Roman-Hindi map.
-    code == 'hinglish' ? const Locale('hi') : Locale(code);
+    code == 'hinglish' ? _hinglishLocale : Locale(code);
 
 const _translations = <String, Map<String, String>>{
   'hi': {
@@ -406,6 +418,7 @@ class KarigarApp extends StatelessWidget {
           supportedLocales: const [
             Locale('en'),
             Locale('hi'),
+            _hinglishLocale,
             Locale('ta'),
             Locale('te'),
             Locale('bn'),

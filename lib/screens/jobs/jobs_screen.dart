@@ -467,10 +467,14 @@ class _JobsTabState extends State<JobsTab> {
                         // "0 jobs matched" above the error.
                         if (feed == null && error == null)
                           AppText(
-                            context.trArgs(
-                                  '{count} jobs matched to your filters',
-                                  {'count': '${filtered.length}'},
-                                ) +
+                            (filtered.length == 1
+                                    ? context.tr(
+                                        '1 job matched to your filters',
+                                      )
+                                    : context.trArgs(
+                                        '{count} jobs matched to your filters',
+                                        {'count': '${filtered.length}'},
+                                      )) +
                                 (filterCity != null ? ' · $filterCity' : ''),
                             style: const TextStyle(
                               color: muted,
@@ -566,12 +570,18 @@ class FeedLocationBar extends StatelessWidget {
     return switch ((location?['mode'] ?? location?['location'])?.toString()) {
       'profile' => 'Your profile location',
       'city' => 'Your city',
-      _ => 'Current location',
+      'none' => 'Choose a location',
+      _ => location == null ? '' : 'Current location',
     };
   }
 
+  // Nothing to say while the feed has no location (availability off): it
+  // read "Jobs near Current location" (QA 3 Dec 2026).
   @override
-  Widget build(BuildContext context) => InkWell(
+  Widget build(BuildContext context) =>
+      _label.isEmpty ? const SizedBox.shrink() : _bar(context);
+
+  Widget _bar(BuildContext context) => InkWell(
     borderRadius: BorderRadius.circular(10),
     onTap: () async {
       final changed = await showModalBottomSheet<bool>(
@@ -684,7 +694,7 @@ class _FeedLocationSheetState extends State<FeedLocationSheet> {
         children: [
           const Align(
             alignment: Alignment.centerLeft,
-            child: Text(
+            child: AppText(
               'Show jobs near',
               style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
             ),
@@ -693,7 +703,7 @@ class _FeedLocationSheetState extends State<FeedLocationSheet> {
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(LucideIcons.locateFixed),
-            title: const Text('Use my current location'),
+            title: const AppText('Use my current location'),
             trailing: widget.location?['mode']?.toString() == 'current'
                 ? const Icon(LucideIcons.check, color: brand)
                 : null,
@@ -722,23 +732,68 @@ class _FeedLocationSheetState extends State<FeedLocationSheet> {
               }
             },
           ),
+          // A karigar who picked another town had no way back to the pin
+          // on their profile (QA 4 Dec 2026).
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(LucideIcons.house),
+            title: const AppText('Your profile location'),
+            trailing: widget.location?['mode']?.toString() == 'profile'
+                ? const Icon(LucideIcons.check, color: brand)
+                : null,
+            onTap: () async {
+              try {
+                await service.useProfileFeedLocation();
+              } on ApiException catch (error) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(SnackBar(content: AppText(error.message)));
+                }
+                return;
+              }
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    // The server names the place in English; this
+                    // line is the same in every language.
+                    content: const AppText(
+                      'Showing jobs near your profile location.',
+                    ),
+                  ),
+                );
+                Navigator.pop(context, true);
+              }
+            },
+          ),
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(LucideIcons.map),
-            title: const Text('Pick on map'),
+            title: const AppText('Pick on map'),
             onTap: () async {
               final location = await FeedLocationService().current(
                 requestPermission: true,
               );
               if (!context.mounted) return;
+              // GPS, else where the feed measures from (the profile pin or
+              // the city), else the middle of India.
+              final feedLat = double.tryParse(
+                '${widget.location?['latitude'] ?? ''}',
+              );
+              final feedLng = double.tryParse(
+                '${widget.location?['longitude'] ?? ''}',
+              );
+              final known =
+                  location != null || (feedLat != null && feedLng != null);
               final pin = await showModalBottomSheet<LatLng>(
                 context: context,
                 isScrollControlled: true,
                 builder: (_) => _MapPinPicker(
                   initial: LatLng(
-                    location?.latitude ?? 20.5937,
-                    location?.longitude ?? 78.9629,
+                    location?.latitude ?? feedLat ?? 20.5937,
+                    location?.longitude ?? feedLng ?? 78.9629,
                   ),
+                  zoom: known ? 12 : 5,
                 ),
               );
               if (pin != null) {
@@ -756,9 +811,9 @@ class _FeedLocationSheetState extends State<FeedLocationSheet> {
               timer = Timer(const Duration(milliseconds: 600), _search);
             },
             onSubmitted: (_) => _search(),
-            decoration: const InputDecoration(
-              prefixIcon: Icon(LucideIcons.search),
-              hintText: 'Search a town or PIN code',
+            decoration: InputDecoration(
+              prefixIcon: const Icon(LucideIcons.search),
+              hintText: context.tr('Search a town or PIN code'),
             ),
           ),
           if (loading)
@@ -787,8 +842,9 @@ class _FeedLocationSheetState extends State<FeedLocationSheet> {
 }
 
 class _MapPinPicker extends StatefulWidget {
-  const _MapPinPicker({required this.initial});
+  const _MapPinPicker({required this.initial, this.zoom = 11});
   final LatLng initial;
+  final double zoom;
   @override
   State<_MapPinPicker> createState() => _MapPinPickerState();
 }
@@ -803,8 +859,8 @@ class _MapPinPickerState extends State<_MapPinPicker> {
         children: [
           const Padding(
             padding: EdgeInsets.all(16),
-            child: Text(
-              'Tap the map to place a pin',
+            child: AppText(
+              'Tap the map to move the pin',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
             ),
           ),
@@ -812,7 +868,7 @@ class _MapPinPickerState extends State<_MapPinPicker> {
             child: FlutterMap(
               options: MapOptions(
                 initialCenter: pin,
-                initialZoom: 11,
+                initialZoom: widget.zoom,
                 onTap: (_, point) => setState(() => pin = point),
               ),
               children: [
@@ -839,12 +895,23 @@ class _MapPinPickerState extends State<_MapPinPicker> {
           ),
           Padding(
             padding: const EdgeInsets.all(16),
-            child: SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: () => Navigator.pop(context, pin),
-                child: const Text('Use this location'),
-              ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const AppText('Cancel'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  flex: 2,
+                  child: FilledButton(
+                    onPressed: () => Navigator.pop(context, pin),
+                    child: const AppText('Use this location'),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -1203,7 +1270,7 @@ class JobCard extends StatelessWidget {
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         Icon(
-                                          LucideIcons.indianRupee,
+                                          LucideIcons.wallet,
                                           size: 14,
                                           color: context.isDark
                                               ? const Color(0xFFA9C7A2)
