@@ -392,7 +392,7 @@ void main() {
       expect(english, contains((label: 'English', value: 'Basic')));
       expect(
         english,
-        contains((label: 'Karigars from', value: 'Karigars within 15 km')),
+        contains((label: 'Karigars from', value: 'Within 15 km')),
       );
       expect(english, contains((label: 'Languages', value: 'Hindi, Marwari')));
       expect(

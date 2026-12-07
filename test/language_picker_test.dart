@@ -6,12 +6,16 @@ import 'package:karigar_app/main.dart';
 import 'package:karigar_app/services/api_client.dart';
 
 void main() {
-  setUp(() {
+  // Signed in: only then is the language saved to the account (signed out
+  // it stays on the phone, since 4 Dec 2026).
+  setUp(() async {
     SharedPreferences.setMockInitialValues({});
+    await ApiClient.instance.setToken('test-token');
     appLocale.value = const Locale('en');
     selectedLanguageCode.value = 'en';
   });
-  tearDown(() {
+  tearDown(() async {
+    await ApiClient.instance.setToken(null);
     appLocale.value = const Locale('en');
     selectedLanguageCode.value = 'en';
   });

@@ -23,8 +23,21 @@ void main() {
   test('every catalog entry exists in all five translated languages', () {
     final keys = appTextTranslations['hi']!.keys.toSet();
     final placeholders = RegExp(r'\{\w+\}');
+    // Every Hindi line reads translated in each language, from the base
+    // catalogue or the extra one (7 Dec 2026: the extras hold newer lines).
+    for (final language in appTextTranslations.keys) {
+      // Words kept as they are ("KYC") stay the same everywhere.
+      for (final key in keys.where(
+        (k) => appTextTranslations['hi']![k] != k,
+      )) {
+        expect(
+          translateAppText(key, language),
+          isNot(key),
+          reason: '$language: $key',
+        );
+      }
+    }
     for (final catalog in appTextTranslations.values) {
-      expect(catalog.keys.toSet(), keys);
       for (final entry in catalog.entries) {
         expect(entry.value.trim(), isNotEmpty, reason: entry.key);
         expect(
@@ -113,7 +126,8 @@ void main() {
         );
       }
       expect(find.text(translateAppText('Settings', language)), findsOneWidget);
-      expect(find.text(translateAppText('Language', language)), findsNothing);
+      // Settings has a Language row again since 4 Dec 2026.
+      expect(find.text(translateAppText('Language', language)), findsOneWidget);
     });
   }
 }

@@ -167,6 +167,21 @@ const _hinglishLocale = Locale.fromSubtags(
   scriptCode: 'Latn',
 );
 
+/// Material's own strings (date picker, chip tooltips) in Latin script for
+/// Hinglish: Indian English instead of Hindi's Devanagari (QA 7 Dec 2026).
+class _HinglishMaterialDelegate
+    extends LocalizationsDelegate<MaterialLocalizations> {
+  const _HinglishMaterialDelegate();
+  @override
+  bool isSupported(Locale locale) =>
+      locale.languageCode == 'hi' && locale.scriptCode == 'Latn';
+  @override
+  Future<MaterialLocalizations> load(Locale locale) =>
+      GlobalMaterialLocalizations.delegate.load(const Locale('en', 'IN'));
+  @override
+  bool shouldReload(_HinglishMaterialDelegate old) => false;
+}
+
 Locale _localeForLanguage(String code) =>
     code == 'hinglish' ? _hinglishLocale : Locale(code);
 
@@ -425,7 +440,10 @@ class KarigarApp extends StatelessWidget {
             Locale('mr'),
             Locale('kn'),
           ],
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          localizationsDelegates: const [
+            _HinglishMaterialDelegate(),
+            ...GlobalMaterialLocalizations.delegates,
+          ],
           // Follow the phone's text size (many karigars need larger text),
           // up to a size the layouts still fit.
           // The app draws edge to edge, and screens that set their own list
