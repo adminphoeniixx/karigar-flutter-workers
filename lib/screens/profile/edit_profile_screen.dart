@@ -41,6 +41,46 @@ class _EditProfilePageState extends State<EditProfilePage> {
   String? locationSource;
   int travelRadiusKm = 15;
 
+  // QA 7 Dec 2026: how the karigar wants to be paid, and what employers'
+  // Karigar Database filters ask about. All optional.
+  String wageType = 'monthly';
+  DateTime? birthDate;
+  String? englishLevel;
+  bool _birthDateCleared = false, _englishCleared = false;
+  final certificate = TextEditingController();
+  final Set<String> resources = {};
+  final Set<String> shiftPreferences = {};
+  static const wageTypes = {
+    'monthly': 'Monthly salary',
+    'daily': 'Daily wage (Dihadi)',
+    'piece': 'Per-piece rate',
+  };
+  static const englishLevels = {
+    'none': 'No English',
+    'basic': 'Basic reading & billing',
+    'conversational': 'Conversational',
+    'fluent': 'Fluent',
+  };
+  static const resourceOptions = {
+    'aadhaar': 'Aadhaar card',
+    'pan': 'PAN card',
+    'bank_account': 'Bank account',
+    'driving_licence': 'Driving licence',
+    'smartphone': 'Smartphone',
+    'bike': 'Bike',
+    'bicycle': 'Cycle',
+    'laptop': 'Laptop',
+    'own_tools': 'Own tools',
+  };
+  static const shiftOptions = {
+    'day': 'Day shift',
+    'night': 'Night shift',
+    'part_time': 'Part-time',
+    'overtime': 'Overtime ready',
+    'rotational': 'Rotational',
+    'flexible': 'Flexible',
+  };
+
   String _loadedAddress(Map<String, dynamic> data) {
     // Different profile endpoints use either `address` or `full_address`.
     // Prefer the latter because it already contains every address line.
@@ -97,10 +137,31 @@ class _EditProfilePageState extends State<EditProfilePage> {
         phone.text = data['phone']?.toString() ?? '';
         experience.text = data['experience_years']?.toString() ?? '';
         bio.text = data['bio']?.toString() ?? '';
-        wage.text = monthlyProfileWage(
-          data['expected_wage'],
-          data['wage_type'],
-        );
+        final savedType = data['wage_type']?.toString();
+        // Daily and per-piece pay stay as they are; anything else is shown
+        // as a month's amount, as before.
+        wageType = wageTypes.containsKey(savedType) ? savedType! : 'monthly';
+        wage.text = wageType == 'monthly'
+            ? monthlyProfileWage(data['expected_wage'], data['wage_type'])
+            : monthlyProfileWage(data['expected_wage'], 'monthly');
+        birthDate = DateTime.tryParse('${data['birth_date'] ?? ''}');
+        final english = data['english_level']?.toString();
+        englishLevel = englishLevels.containsKey(english) ? english : null;
+        certificate.text = data['skill_certificate']?.toString() ?? '';
+        resources
+          ..clear()
+          ..addAll(
+            (data['resources'] as List? ?? const [])
+                .map((e) => '$e')
+                .where(resourceOptions.containsKey),
+          );
+        shiftPreferences
+          ..clear()
+          ..addAll(
+            (data['shift_preferences'] as List? ?? const [])
+                .map((e) => '$e')
+                .where(shiftOptions.containsKey),
+          );
         upi.text = data['payout_upi']?.toString() ?? '';
         avatarUrl = data['avatar_url']?.toString();
         latitude = (data['latitude'] as num?)?.toDouble();
@@ -214,7 +275,14 @@ class _EditProfilePageState extends State<EditProfilePage> {
         'spoken_languages': languages,
         'bio': bio.text.trim(),
         'expected_wage': num.tryParse(wage.text),
-        'wage_type': 'monthly',
+        'wage_type': wageType,
+        'birth_date': birthDate == null
+            ? null
+            : '${birthDate!.year.toString().padLeft(4, '0')}-${birthDate!.month.toString().padLeft(2, '0')}-${birthDate!.day.toString().padLeft(2, '0')}',
+        'english_level': englishLevel,
+        'skill_certificate': certificate.text.trim(),
+        'resources': resources.toList(),
+        'shift_preferences': shiftPreferences.toList(),
         'state': state,
         'city': city,
         if (latitude != null) 'latitude': latitude,
@@ -225,6 +293,11 @@ class _EditProfilePageState extends State<EditProfilePage> {
         'available': available,
         'payout_upi': upi.text.trim(),
       }..removeWhere((key, value) => value == null);
+      // Cleared on purpose: tell the server, which keeps it otherwise.
+      if (birthDate == null && _birthDateCleared) values['birth_date'] = null;
+      if (englishLevel == null && _englishCleared) {
+        values['english_level'] = null;
+      }
       await service.updateProfile(values);
       unawaited(MetaEventsService.instance.profileUpdated());
       if (mounted) {
@@ -370,6 +443,18 @@ class _EditProfilePageState extends State<EditProfilePage> {
     }
   }
 
+  Future<void> _pickBirthDate() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: birthDate ?? DateTime(now.year - 25, now.month, now.day),
+      firstDate: DateTime(now.year - 80),
+      lastDate: DateTime(now.year - 14, now.month, now.day),
+      initialDatePickerMode: DatePickerMode.year,
+    );
+    if (picked != null && mounted) setState(() => birthDate = picked);
+  }
+
   void _error(String message) => ScaffoldMessenger.of(
     context,
   ).showSnackBar(SnackBar(content: AppText(message)));
@@ -386,6 +471,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
       upi,
       address,
       area,
+      certificate,
     ]) {
       item.dispose();
     }
@@ -560,14 +646,135 @@ class _EditProfilePageState extends State<EditProfilePage> {
               const FieldLabel('Bio'),
               TextField(controller: bio, maxLines: 4),
               const SizedBox(height: 14),
-              const FieldLabel('Expected salary per month'),
+              const FieldLabel('How do you want to be paid?'),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final entry in wageTypes.entries)
+                    ChoiceChip(
+                      key: ValueKey('wage-type-${entry.key}'),
+                      label: AppText(entry.value),
+                      selected: wageType == entry.key,
+                      onSelected: (_) => setState(() => wageType = entry.key),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              const FieldLabel('Expected pay'),
               TextField(
                 controller: wage,
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
                   prefixText: '₹ ',
-                  suffixText: context.tr('/month'),
+                  suffixText: context.tr(switch (wageType) {
+                    'daily' => '/day',
+                    'piece' => '/piece',
+                    _ => '/month',
+                  }),
                 ),
+              ),
+              const SizedBox(height: 14),
+              const SectionTitle('More about you'),
+              const AppText(
+                'These help employers find you. All optional.',
+                style: TextStyle(color: muted, fontSize: 12),
+              ),
+              const SizedBox(height: 10),
+              const FieldLabel('Date of birth'),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      key: const ValueKey('birth-date'),
+                      onPressed: _pickBirthDate,
+                      icon: const Icon(LucideIcons.calendar, size: 18),
+                      label: AppText(
+                        birthDate == null
+                            ? 'Pick date'
+                            : '${birthDate!.day.toString().padLeft(2, '0')}/${birthDate!.month.toString().padLeft(2, '0')}/${birthDate!.year}',
+                      ),
+                    ),
+                  ),
+                  if (birthDate != null)
+                    TextButton(
+                      onPressed: () => setState(() {
+                        birthDate = null;
+                        _birthDateCleared = true;
+                      }),
+                      child: const AppText('Clear'),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              const FieldLabel('How well do you know English?'),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final entry in englishLevels.entries)
+                    ChoiceChip(
+                      label: AppText(entry.value),
+                      selected: englishLevel == entry.key,
+                      onSelected: (_) => setState(() {
+                        if (englishLevel == entry.key) {
+                          englishLevel = null;
+                          _englishCleared = true;
+                        } else {
+                          englishLevel = entry.key;
+                        }
+                      }),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              const FieldLabel('Skill certificate'),
+              TextField(
+                key: const ValueKey('skill-certificate'),
+                controller: certificate,
+                maxLength: 150,
+                decoration: InputDecoration(
+                  hintText: context.tr(
+                    'Certificate name (e.g. ITI Electrician)',
+                  ),
+                  counterText: '',
+                ),
+              ),
+              const SizedBox(height: 14),
+              const FieldLabel('What do you have?'),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final entry in resourceOptions.entries)
+                    FilterChip(
+                      label: AppText(entry.value),
+                      selected: resources.contains(entry.key),
+                      onSelected: (on) => setState(
+                        () => on
+                            ? resources.add(entry.key)
+                            : resources.remove(entry.key),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              const FieldLabel('Which shifts can you do?'),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final entry in shiftOptions.entries)
+                    FilterChip(
+                      label: AppText(entry.value),
+                      selected: shiftPreferences.contains(entry.key),
+                      onSelected: (on) => setState(
+                        () => on
+                            ? shiftPreferences.add(entry.key)
+                            : shiftPreferences.remove(entry.key),
+                      ),
+                    ),
+                ],
               ),
               const SizedBox(height: 14),
               const SectionTitle('Location'),

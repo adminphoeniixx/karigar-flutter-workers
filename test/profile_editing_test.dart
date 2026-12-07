@@ -96,8 +96,9 @@ void main() {
     await tester.tap(find.text('Save Profile'));
     await tester.pumpAndSettle();
     expect(api.saved?['skills'], ['Carpentry']);
-    expect(api.saved?['expected_wage'], 20800);
-    expect(api.saved?['wage_type'], 'monthly');
+    // A daily wage stays daily since 7 Dec 2026 (dihadi).
+    expect(api.saved?['expected_wage'], 800);
+    expect(api.saved?['wage_type'], 'daily');
     expect(api.saved?['spoken_languages'], ['Hindi', 'English']);
     expect(api.saved?['address'], '24, New Road, Near School, 395001');
     expect(api.saved?['state'], 'Gujarat');

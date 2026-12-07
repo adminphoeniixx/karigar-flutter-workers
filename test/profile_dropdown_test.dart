@@ -57,7 +57,12 @@ void main() {
         expect(field.initialValue, isNotNull);
       }
       expect(find.text('10th Pass'), findsWidgets);
-      await tester.drag(find.byType(ListView).first, const Offset(0, -400));
+      // The form grew on 7 Dec 2026 (More about you): scroll to the city.
+      await tester.scrollUntilVisible(
+        find.text('Unlisted City'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(find.text('Unlisted City'), findsWidgets);

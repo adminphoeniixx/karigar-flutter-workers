@@ -328,6 +328,15 @@ class _JobDetailPageState extends State<JobDetailPage> {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
+                    // Every shift the job offers (7 Dec 2026), e.g.
+                    // "Day shift · Overtime ready".
+                    if (jobShiftNames(j.details).isNotEmpty)
+                      JobDetailChip(
+                        icon: LucideIcons.sun,
+                        label: jobShiftNames(j.details)
+                            .map(context.tr)
+                            .join(' · '),
+                      ),
                     if (j.shiftHoursLabel.isNotEmpty)
                       JobDetailChip(
                         icon: LucideIcons.clock3,
@@ -1050,4 +1059,22 @@ class JobDetailChip extends StatelessWidget {
       ],
     ),
   );
+}
+
+const _jobShiftLabels = {
+  'day': 'Day shift',
+  'night': 'Night shift',
+  'part_time': 'Part-time',
+  'overtime': 'Overtime ready',
+  'rotational': 'Rotational',
+  'flexible': 'Flexible',
+};
+
+/// The job's shifts as labels; jobs saved before 7 Dec 2026 have only `shift`.
+List<String> jobShiftNames(Map<String, dynamic> details) {
+  final list = details['shifts'];
+  final keys = list is List && list.isNotEmpty
+      ? list.map((e) => '$e')
+      : [if (details['shift'] != null) '${details['shift']}'];
+  return keys.map((k) => _jobShiftLabels[k]).whereType<String>().toList();
 }
