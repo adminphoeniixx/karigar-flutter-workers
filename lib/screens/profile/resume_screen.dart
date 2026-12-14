@@ -160,7 +160,7 @@ class _ResumePageState extends State<ResumePage> {
                       resume == null
                           ? 'A readable resume can improve your match score and chances of being shortlisted.'
                           // Plain words, not "385 characters read".
-                          : '${context.tr(resume!.characters > 0 ? 'Employers’ AI can read your resume' : 'We could not read the text in this PDF. Upload a clearer one.')} • ${context.trArgs('Uploaded {time}', {'time': resume!.uploadedAgo})}',
+                          : '${context.tr(resume!.characters > 0 ? 'Employers’ AI can read your resume' : 'We could not read the text in this PDF. Upload a clearer one.')} • ${context.trArgs('Uploaded {time}', {'time': context.tr(resume!.uploadedAgo)})}',
                       style: const TextStyle(color: muted, height: 1.4),
                     ),
                     const SizedBox(height: 16),
@@ -178,7 +178,7 @@ class _ResumePageState extends State<ResumePage> {
                                   ),
                                 )
                               : const Icon(LucideIcons.eye),
-                          label: const Text('View PDF'),
+                          label: const AppText('View PDF'),
                         ),
                       ),
                       const SizedBox(height: 8),

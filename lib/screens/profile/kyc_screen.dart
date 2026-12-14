@@ -257,7 +257,7 @@ class _KycPageState extends State<KycPage> {
               width: double.infinity,
               child: OutlinedButton(
                 onPressed: () => Navigator.pop(sheetContext),
-                child: const Text('Type Aadhaar number'),
+                child: const AppText('Type Aadhaar number'),
               ),
             ),
           ],

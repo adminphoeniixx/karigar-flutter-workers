@@ -824,7 +824,9 @@ class _FeedLocationSheetState extends State<FeedLocationSheet> {
           else if (search.text.trim().length >= 2 && places.isEmpty)
             const Padding(
               padding: EdgeInsets.all(12),
-              child: Text('No place found. Try a nearby town or the PIN code.'),
+              child: AppText(
+                'No place found. Try a nearby town or the PIN code.',
+              ),
             ),
           ...places.map((value) {
             final place = jsonMap(value);

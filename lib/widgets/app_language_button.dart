@@ -12,6 +12,27 @@ const appLanguages = [
   ('bn', 'বাংলা', 'Bangla'),
 ];
 
+const _serverLocaleKey = 'app_locale_on_server';
+
+/// The server writes alerts and pushes in the karigar's saved language, but a
+/// language picked before sign-in (the login screen, or the Hindi default)
+/// stayed on the phone, so the account kept the server's English (QA 14 Dec
+/// 2026: app in Hindi, every alert in English). Sends the app language when
+/// the server doesn't have it yet; [force] after a sign-in, since that can be
+/// another account.
+Future<void> syncAppLocaleToServer({bool force = false}) async {
+  if (!ApiClient.instance.isAuthenticated) return;
+  final language = selectedLanguageCode.value;
+  try {
+    final preferences = await SharedPreferences.getInstance();
+    if (!force && preferences.getString(_serverLocaleKey) == language) return;
+    final saved = await WorkerApiService().setLocale(language);
+    await preferences.setString(_serverLocaleKey, saved);
+  } catch (error) {
+    debugPrint('[LOCALE] sync failed: $error');
+  }
+}
+
 class AppLanguageButton extends StatelessWidget {
   const AppLanguageButton({super.key, this.saveLocale});
   final Future<String> Function(String)? saveLocale;
@@ -84,6 +105,9 @@ class _LanguageDialogState extends State<_LanguageDialog> {
       final preferences = await SharedPreferences.getInstance();
       if (!await preferences.setString('app_locale', saved)) {
         throw StateError('Could not save language');
+      }
+      if (!widget.persistLocally) {
+        await preferences.setString(_serverLocaleKey, saved);
       }
       // The API can normalize a code; keep the visible locale aligned with it.
       if (saved != selectedLanguageCode.value) {

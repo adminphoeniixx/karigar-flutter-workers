@@ -893,6 +893,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 children:
                     [
                           (5, '5 km'),
+                          (10, '10 km'),
                           (15, '15 km'),
                           (20, '20 km'),
                           (25, '25 km'),

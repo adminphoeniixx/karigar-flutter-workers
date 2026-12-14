@@ -100,14 +100,14 @@ class _SessionsPageState extends State<SessionsPage> {
                       s.device,
                       s.current
                           ? context.trArgs('This device • {time}', {
-                              'time': s.lastUsedAgo,
+                              'time': context.tr(s.lastUsedAgo),
                             })
                           // A token never used again has no time; it read
                           // "Last used " with nothing after it.
                           : s.lastUsedAgo.isEmpty
                           ? context.tr('Not used yet')
                           : context.trArgs('Last used {time}', {
-                              'time': s.lastUsedAgo,
+                              'time': context.tr(s.lastUsedAgo),
                             }),
                       () => _remove(s),
                       trailing: s.current

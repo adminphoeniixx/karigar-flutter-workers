@@ -90,6 +90,8 @@ class _LoginPageState extends State<LoginPage> {
       if (mounted) _message(auth.error!);
       return;
     }
+    // The language picked on this screen goes to the new session too.
+    unawaited(syncAppLocaleToServer(force: true));
     if (!mounted) return;
     final page = auth.result!.isNew || auth.result!.needsRegistration
         ? const RegistrationPage()

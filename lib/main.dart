@@ -86,6 +86,7 @@ Future<void> _initializeApp() async {
   }
   appLocale.value = _localeForLanguage(savedLanguage);
   await ApiClient.instance.initialize();
+  unawaited(syncAppLocaleToServer());
   unawaited(MetaEventsService.instance.initialize());
   // The splash waits for these, so they run side by side and each one has a
   // time limit: a slow server or a stuck Firebase never keeps a worker out.
@@ -123,6 +124,20 @@ Future<void> _quietly(String step, Future<void> Function() action) async {
 }
 
 const startupStepLimit = Duration(seconds: 8);
+
+/// Where Update goes. Admin → Settings → Mobile apps may leave the store link
+/// empty (live does), and Update then did nothing; on Android it falls back
+/// to the app's Play Store page.
+Uri? appStoreUri(String? storeUrl) {
+  final url = Uri.tryParse(storeUrl?.trim() ?? '');
+  if (url != null && url.hasScheme) return url;
+  if (Platform.isAndroid) {
+    return Uri.parse(
+      'https://play.google.com/store/apps/details?id=com.superkarigar.workerapp',
+    );
+  }
+  return null;
+}
 
 /// The largest phone text size the app follows.
 const maxTextScale = 1.25;
@@ -711,7 +726,7 @@ class _MaintenancePage extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 26),
-                Text(
+                AppText(
                   'We’ll be back soon',
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
@@ -719,7 +734,7 @@ class _MaintenancePage extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 10),
-                Text(
+                AppText(
                   data['message']?.toString() ??
                       'We are improving Super Karigar. Back soon.',
                   textAlign: TextAlign.center,
@@ -731,7 +746,11 @@ class _MaintenancePage extends StatelessWidget {
                 if (until != null) ...[
                   const SizedBox(height: 14),
                   Text(
-                    'Expected back by ${MaterialLocalizations.of(context).formatMediumDate(until)}',
+                    context.trArgs('Expected back by {date}', {
+                      'date': MaterialLocalizations.of(
+                        context,
+                      ).formatMediumDate(until),
+                    }),
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
@@ -741,7 +760,7 @@ class _MaintenancePage extends StatelessWidget {
                 FilledButton.icon(
                   onPressed: onRetry,
                   icon: const Icon(Icons.refresh),
-                  label: const Text('Check again'),
+                  label: const AppText('Check again'),
                 ),
               ],
             ),
@@ -797,7 +816,7 @@ class _UpdateGateState extends State<_UpdateGate> {
                           color: brand,
                         ),
                         const SizedBox(height: 14),
-                        const Text(
+                        const AppText(
                           'New version available',
                           style: TextStyle(
                             fontSize: 22,
@@ -805,7 +824,7 @@ class _UpdateGateState extends State<_UpdateGate> {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        Text(
+                        AppText(
                           update['message']?.toString() ??
                               'Update Super Karigar for the latest improvements.',
                           textAlign: TextAlign.center,
@@ -813,20 +832,22 @@ class _UpdateGateState extends State<_UpdateGate> {
                         const SizedBox(height: 18),
                         FilledButton(
                           onPressed: () async {
-                            final url = update['store_url']?.toString();
+                            final url = appStoreUri(
+                              update['store_url']?.toString(),
+                            );
                             if (url != null) {
                               await launchUrl(
-                                Uri.parse(url),
+                                url,
                                 mode: LaunchMode.externalApplication,
                               );
                             }
                           },
-                          child: const Text('Update'),
+                          child: const AppText('Update'),
                         ),
                         if (!force)
                           TextButton(
                             onPressed: () => setState(() => dismissed = true),
-                            child: const Text('Not now'),
+                            child: const AppText('Not now'),
                           ),
                       ],
                     ),
@@ -873,17 +894,17 @@ class _OptionalWorkerUpdateDialogState
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(dialogContext),
-                child: const Text('Later'),
+                child: const AppText('Later'),
               ),
               FilledButton(
                 onPressed: () async {
-                  final url = Uri.tryParse(widget.storeUrl ?? '');
-                  if (url?.hasScheme == true) {
-                    await launchUrl(url!, mode: LaunchMode.externalApplication);
+                  final url = appStoreUri(widget.storeUrl);
+                  if (url != null) {
+                    await launchUrl(url, mode: LaunchMode.externalApplication);
                   }
                   if (dialogContext.mounted) Navigator.pop(dialogContext);
                 },
-                child: const Text('Update'),
+                child: const AppText('Update'),
               ),
             ],
           ),

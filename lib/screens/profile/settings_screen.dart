@@ -300,14 +300,22 @@ class _DeleteAccountSheet extends StatelessWidget {
   final AccountDeletionSummary? summary;
 
   List<String> _warnings() {
-    // Server warnings are English. Keep this important confirmation readable
-    // for the app's Hindi/Hinglish default as well.
-    if (selectedLanguageCode.value == 'hi') {
+    // Server warnings are English. In any other app language the dialog says
+    // the same two things from the app's own catalogue (before 14 Dec 2026
+    // Hindi got Roman Hinglish and Hinglish got English).
+    final language = selectedLanguageCode.value;
+    if (language != 'en') {
       final applications = summary?.applications ?? 0;
+      String t(String text) => translateAppText(text, language);
       return [
-        if (applications > 0)
-          'Aapke $applications job application${applications == 1 ? '' : 's'} delete ho jayenge.',
-        'Aapka profile, messages aur documents delete ho jayenge. Aap sabhi devices se sign out ho jayenge. Yeh wapas nahi ho sakta.',
+        if (applications == 1) t('Your 1 job application will be deleted.'),
+        if (applications > 1)
+          t(
+            'Your {count} job applications will be deleted.',
+          ).replaceAll('{count}', '$applications'),
+        t(
+          'Your profile, messages and documents will be deleted, and you will be signed out everywhere. This cannot be undone.',
+        ),
       ];
     }
     return summary?.warnings.isNotEmpty == true
