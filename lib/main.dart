@@ -28,6 +28,7 @@ import 'services/push_notification_service.dart';
 import 'services/worker_api_service.dart';
 import 'services/feed_location_service.dart';
 import 'services/app_launch_service.dart';
+import 'widgets/formatted_text.dart';
 
 part 'models/job.dart';
 part 'widgets/app_language_button.dart';

@@ -409,7 +409,8 @@ class _JobDetailPageState extends State<JobDetailPage> {
                     ),
                   ),
                 const SectionTitle('Job description'),
-                Text(
+                // Keeps the employer's **bold** and bullet points.
+                FormattedText(
                   j.description,
                   // Was a fixed dark grey: unreadable on the dark theme.
                   style: TextStyle(
@@ -703,16 +704,22 @@ class JobRequirementsList extends StatelessWidget {
                     ),
                   ),
                   Expanded(
-                    child: Text(
-                      rows[i].value,
-                      style: TextStyle(
-                        fontSize: 13,
-                        height: 1.35,
-                        color: links.containsKey(rows[i].label)
-                            ? context.brandText
-                            : null,
-                      ),
-                    ),
+                    // The employer's note keeps its **bold** and bullets.
+                    child: rows[i].label == 'Other requirements'
+                        ? FormattedText(
+                            rows[i].value,
+                            style: const TextStyle(fontSize: 13, height: 1.35),
+                          )
+                        : Text(
+                            rows[i].value,
+                            style: TextStyle(
+                              fontSize: 13,
+                              height: 1.35,
+                              color: links.containsKey(rows[i].label)
+                                  ? context.brandText
+                                  : null,
+                            ),
+                          ),
                   ),
                 ],
               ),
