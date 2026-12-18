@@ -58,11 +58,11 @@ void main() {
 
     expect(
       JobRequirements.incentiveLabel(ranged, language: 'en'),
-      '+ Bonus ₹1,000 – ₹2,500 a month · Overtime',
+      '+ Overtime ₹1,000 – ₹2,500 a month',
     );
     expect(
       JobRequirements.incentiveLabel(ranged, language: 'hi'),
-      '+ महीने में ₹1,000 – ₹2,500 बोनस · Overtime',
+      '+ Overtime: महीने में ₹1,000 – ₹2,500',
     );
     // A job with only the upper end keeps "up to", without the ".00".
     expect(
@@ -70,7 +70,7 @@ void main() {
         job({'incentive_max': '2000.00'}),
         language: 'en',
       ),
-      '+ Bonus up to ₹2,000 a month',
+      '+ Extra pay up to ₹2,000 a month',
     );
   });
 

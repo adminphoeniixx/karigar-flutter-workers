@@ -333,9 +333,9 @@ class _JobDetailPageState extends State<JobDetailPage> {
                     if (jobShiftNames(j.details).isNotEmpty)
                       JobDetailChip(
                         icon: LucideIcons.sun,
-                        label: jobShiftNames(j.details)
-                            .map(context.tr)
-                            .join(' · '),
+                        label: jobShiftNames(
+                          j.details,
+                        ).map(context.tr).join(' · '),
                       ),
                     if (j.shiftHoursLabel.isNotEmpty)
                       JobDetailChip(
@@ -919,6 +919,7 @@ class JobRequirements {
         'certificate': 'ITI / ट्रेनिंग सर्टिफ़िकेट',
       }[value.toLowerCase()] ??
       value;
+
   /// The value under "Karigars from": "Within 15 km" or "Anywhere in
   /// Jaipur". Never the server's full "Karigars from anywhere in Jaipur",
   /// which repeated the row's label (QA 3 Dec 2026).
@@ -965,7 +966,7 @@ class JobRequirements {
         caseSensitive: false,
       ).firstMatch(apiLabel);
       if (match == null) {
-        return language == 'en' ? '+ Bonus $apiLabel' : '+ $apiLabel';
+        return '+ $apiLabel';
       }
       bonusAmount = match.group(1)?.trim() ?? '';
       bonusType = bonusType.isEmpty
@@ -978,22 +979,29 @@ class JobRequirements {
         : bonusAmount.startsWith('₹')
         ? bonusAmount
         : '₹$bonusAmount';
-    final suffix = bonusType.isEmpty ? '' : ' · $bonusType';
+    // Named by what it is paid for ("Overtime up to ₹5,000 a month"), not
+    // "Bonus" (17 Dec QA: the extra pay is for overtime, not a bonus).
+    final kind = bonusType.isNotEmpty
+        ? bonusType
+        : switch (language) {
+            'hi' => 'अतिरिक्त पैसा',
+            _ => 'Extra pay',
+          };
     final lower = num.tryParse('${data['incentive_min'] ?? ''}');
     if (upper != null && lower != null && lower > 0 && lower <= upper) {
       final range = lower == upper
           ? formattedAmount
           : '${formatRupees(lower)} – $formattedAmount';
       return switch (language) {
-        'hi' => '+ महीने में $range बोनस$suffix',
-        'hinglish' => '+ Mahine mein $range bonus$suffix',
-        _ => '+ Bonus $range a month$suffix',
+        'hi' => '+ $kind: महीने में $range',
+        'hinglish' => '+ $kind: mahine mein $range',
+        _ => '+ $kind $range a month',
       };
     }
     return switch (language) {
-      'hi' => '+ महीने में $formattedAmount तक बोनस$suffix',
-      'hinglish' => '+ Mahine mein $formattedAmount tak bonus$suffix',
-      _ => '+ Bonus up to $formattedAmount a month$suffix',
+      'hi' => '+ $kind: महीने में $formattedAmount तक',
+      'hinglish' => '+ $kind: mahine mein $formattedAmount tak',
+      _ => '+ $kind up to $formattedAmount a month',
     };
   }
 }

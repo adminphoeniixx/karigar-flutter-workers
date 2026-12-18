@@ -407,7 +407,7 @@ void main() {
       );
       expect(
         JobRequirements.incentiveLabel(job, language: 'en'),
-        '+ Bonus up to ₹2,000 a month · Per-piece rate',
+        '+ Per-piece rate up to ₹2,000 a month',
       );
 
       final hindi = JobRequirements.rows(job, language: 'hi');
@@ -422,7 +422,7 @@ void main() {
       );
       expect(
         JobRequirements.incentiveLabel(job, language: 'hinglish'),
-        '+ Mahine mein ₹2,000 tak bonus · Per-piece rate',
+        '+ Per-piece rate: mahine mein ₹2,000 tak',
       );
     },
   );
