@@ -29,7 +29,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
   int travelRadiusKm = 15;
   bool submitting = false;
   String education = '10th Pass';
-  final selectedLanguages = <String>{'Tamil', 'Hindi'};
+  final selectedLanguages = <String>{'Hindi'};
   final selectedSkills = <String>{};
   List<String> skills = [];
   List<String> categories = [];
