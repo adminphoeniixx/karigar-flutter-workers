@@ -36,7 +36,9 @@ class WorkerApiService {
       );
     } on ApiException catch (error) {
       // Authentication failures must not be hidden by the offline fallback.
-      if (bundled.isEmpty || error.statusCode == 401 || error.statusCode == 403) {
+      if (bundled.isEmpty ||
+          error.statusCode == 401 ||
+          error.statusCode == 403) {
         rethrow;
       }
       return bundled;
@@ -79,6 +81,7 @@ class WorkerApiService {
     'longitude': longitude,
     if (label?.trim().isNotEmpty == true) 'label': label!.trim(),
   });
+
   /// Back to the pin on the karigar's profile (QA 4 Dec 2026).
   Future<Map<String, dynamic>> useProfileFeedLocation() =>
       _api.put(ApiConstants.feedLocation, {'profile': true});
@@ -93,10 +96,7 @@ class WorkerApiService {
   Future<Map<String, dynamic>> jobs({
     Map<String, dynamic>? filters,
     int? page,
-  }) => _api.get(
-    ApiConstants.jobs,
-    query: {...?filters, 'page': ?page},
-  );
+  }) => _api.get(ApiConstants.jobs, query: {...?filters, 'page': ?page});
   Future<JobPageModel> fetchJobs({
     Map<String, dynamic>? filters,
     int? page,
@@ -185,10 +185,8 @@ class WorkerApiService {
       _api.post(ApiConstants.kycDigilocker);
   Future<Map<String, dynamic>> digilockerStatus(String reference) =>
       _api.get(ApiConstants.kycDigilockerStatus(reference));
-  Future<Map<String, dynamic>> notifications({int? page}) => _api.get(
-    ApiConstants.notifications,
-    query: {'page': ?page},
-  );
+  Future<Map<String, dynamic>> notifications({int? page}) =>
+      _api.get(ApiConstants.notifications, query: {'page': ?page});
   Future<List<NotificationModel>> fetchNotifications({int? page}) async {
     final response = await notifications(page: page);
     final paginated = jsonMap(response['notifications']);
@@ -295,10 +293,7 @@ class WorkerApiService {
       _api.get(ApiConstants.legalDocument(key));
   Future<ConversationPageModel> fetchConversations({int? page}) async =>
       ConversationPageModel.fromJson(
-        await _api.get(
-          ApiConstants.conversations,
-          query: {'page': ?page},
-        ),
+        await _api.get(ApiConstants.conversations, query: {'page': ?page}),
       );
   Future<ConversationModel> openConversation({
     required int employerId,
@@ -313,6 +308,7 @@ class WorkerApiService {
       }))['conversation'],
     ),
   );
+
   /// The signed-in worker's id, to tell their own messages apart. Asked for
   /// once per sign-in rather than on every chat refresh.
   static int? _currentUserId;
@@ -320,10 +316,7 @@ class WorkerApiService {
 
   Future<ConversationDetailModel> fetchConversation(int id, {int? page}) async {
     final results = await Future.wait<dynamic>([
-      _api.get(
-        ApiConstants.conversation(id),
-        query: {'page': ?page},
-      ),
+      _api.get(ApiConstants.conversation(id), query: {'page': ?page}),
       if (_currentUserId == null) AuthService(_api).me(),
     ]);
     if (results.length > 1) _currentUserId = (results[1] as UserModel).id;

@@ -111,10 +111,16 @@ class VerificationReference {
   const VerificationReference({
     required this.workerDocuments,
     required this.documents,
+    this.workerPhotoRequired = false,
   });
   final List<String> workerDocuments;
+
+  /// A typed Aadhaar number needs its photo too (an admin's switch); one
+  /// verified through DigiLocker never does.
+  final bool workerPhotoRequired;
   final List<VerificationDocumentDefinition> documents;
   factory VerificationReference.fromJson(Json json) => VerificationReference(
+    workerPhotoRequired: jsonMap(json['photo_required'])['worker'] == true,
     workerDocuments: jsonList(
       json['worker_documents'],
     ).map((item) => item.toString()).toList(),

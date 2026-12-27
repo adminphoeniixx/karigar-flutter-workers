@@ -7,6 +7,7 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
+  final Future<String?> _version = installedAppVersion();
   bool dark = false,
       alerts = true,
       messageAlerts = true,
@@ -283,10 +284,15 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
         ),
         const SizedBox(height: 16),
-        const Center(
-          child: AppText(
-            'Super Karigar Worker · v1.0.0',
-            style: TextStyle(color: muted, fontSize: 12),
+        Center(
+          child: FutureBuilder<String?>(
+            future: _version,
+            builder: (context, version) => Text(
+              version.data == null
+                  ? 'Super Karigar'
+                  : 'Super Karigar · v${version.data}',
+              style: const TextStyle(color: muted, fontSize: 12),
+            ),
           ),
         ),
       ],

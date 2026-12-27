@@ -12,7 +12,7 @@ class _ProfileTabState extends State<ProfileTab> {
   bool loading = true;
   bool uploadingAvatar = false;
 
-  String get name => profile['name']?.toString() ?? 'Worker';
+  String get name => profile['name']?.toString() ?? 'Karigar';
   List<String> get skills =>
       (profile['skills'] as List? ?? []).map((e) => e.toString()).toList();
 
@@ -234,7 +234,7 @@ class _ProfileTabState extends State<ProfileTab> {
                             ),
                             const SizedBox(height: 2),
                             AppText(
-                              '${context.tr(skills.isEmpty ? 'Worker' : skills.first)} · ${context.trArgs('{count} years of experience', {'count': '${profile['experience_years'] ?? 0}'})}',
+                              '${context.tr(skills.isEmpty ? 'Karigar' : skills.first)} · ${context.trArgs('{count} years of experience', {'count': '${profile['experience_years'] ?? 0}'})}',
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 13,

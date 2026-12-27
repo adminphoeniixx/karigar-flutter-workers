@@ -57,6 +57,9 @@ class ApiClient {
   ApiClient._();
   static final instance = ApiClient._();
   String? _token;
+
+  /// The app's language, sent so sign-in problems come back in it.
+  String Function()? language;
   static const _tokenKey = 'auth_token';
   Future<void> initialize() async =>
       _token = (await SharedPreferences.getInstance()).getString(_tokenKey);
@@ -73,6 +76,7 @@ class ApiClient {
     'Accept': 'application/json',
     'Content-Type': 'application/json',
     'X-App': 'worker',
+    if (language != null) 'X-Locale': language!(),
     if (_token != null) 'Authorization': 'Bearer $_token',
   };
   Map<String, String> _headersFor(Uri uri) {

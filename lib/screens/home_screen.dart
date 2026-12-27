@@ -42,7 +42,7 @@ class _HomeTabState extends State<HomeTab> {
   String get workerName =>
       dashboard['greeting']?.toString() ??
       profile['name']?.toString() ??
-      'Worker';
+      'Karigar';
   int get completion => (stats['profile_completion'] as num?)?.toInt() ?? 0;
   int get unreadNotifications =>
       (stats['unread_notifications'] as num?)?.toInt() ?? 0;
@@ -110,7 +110,7 @@ class _HomeTabState extends State<HomeTab> {
           loadError = error.statusCode == 401
               ? 'Your session has expired. Please sign in again.'
               : error.statusCode == 403
-              ? 'This account cannot access the worker dashboard. Sign in with a worker account. If this is a worker account, contact support.'
+              ? 'This account cannot open the karigar app. Sign in with a karigar account. If this is a karigar account, contact support.'
               : error.message;
         });
       }

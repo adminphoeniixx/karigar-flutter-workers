@@ -45,7 +45,7 @@ class OnboardingPage extends StatelessWidget {
           const SizedBox(height: 10),
           AppText(
             context.tr(
-              "Built for India's skilled workers. Verified jobs, direct hiring, on-time payments.",
+              "Built for India's skilled karigars. Verified jobs, direct hiring, on-time payments.",
             ),
             style: const TextStyle(
               color: Colors.white,
@@ -82,7 +82,7 @@ class OnboardingPage extends StatelessWidget {
           const SizedBox(height: 14),
           Center(
             child: AppText(
-              context.tr('For workers · Employer? Superkarigar.com'),
+              context.tr('For karigars · Employer? Superkarigar.com'),
               style: const TextStyle(color: Colors.white, fontSize: 12.5),
             ),
           ),

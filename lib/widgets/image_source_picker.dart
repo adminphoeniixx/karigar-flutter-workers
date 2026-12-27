@@ -29,6 +29,10 @@ Future<ImageSource?> showImageSourceChooser(BuildContext context) =>
       ),
     );
 
+/// Wide enough to read a card, small enough to send: a full camera photo was
+/// turned down for being over 4 MB.
+const documentPhotoWidth = 2400.0;
+
 Future<XFile?> pickAppImage(
   BuildContext context, {
   required int imageQuality,
@@ -36,6 +40,20 @@ Future<XFile?> pickAppImage(
 }) async {
   final source = await showImageSourceChooser(context);
   if (source == null || !context.mounted) return null;
+  return pickAppImageFrom(
+    context,
+    source,
+    imageQuality: imageQuality,
+    maxWidth: maxWidth,
+  );
+}
+
+Future<XFile?> pickAppImageFrom(
+  BuildContext context,
+  ImageSource source, {
+  required int imageQuality,
+  double? maxWidth,
+}) async {
   try {
     return await ImagePicker().pickImage(
       source: source,

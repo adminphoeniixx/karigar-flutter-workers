@@ -12,8 +12,7 @@ enum DevicePlatform {
 
 /// Registers push-notification tokens for the authenticated user.
 class DeviceTokenService {
-  DeviceTokenService([ApiClient? client])
-    : _api = client ?? ApiClient.instance;
+  DeviceTokenService([ApiClient? client]) : _api = client ?? ApiClient.instance;
 
   final ApiClient _api;
 
@@ -36,7 +35,11 @@ class DeviceTokenService {
   String _validateToken(String token) {
     final normalizedToken = token.trim();
     if (normalizedToken.isEmpty) {
-      throw ArgumentError.value(token, 'token', 'Device token cannot be empty.');
+      throw ArgumentError.value(
+        token,
+        'token',
+        'Device token cannot be empty.',
+      );
     }
     return normalizedToken;
   }

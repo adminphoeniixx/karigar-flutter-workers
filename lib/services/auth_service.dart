@@ -20,12 +20,12 @@ class AuthService {
       'phone': phone,
       'otp': otp,
       'role': 'worker',
-      'device_name': 'Super Karigar Worker',
+      'device_name': 'Super Karigar app',
     });
     final result = AuthResult.fromJson(json);
     if (!result.user.isWorker) {
       throw ApiException(
-        'This account does not have worker access. Sign in with a worker account or contact support.',
+        'This account does not have karigar access. Sign in with a karigar account or contact support.',
         statusCode: 403,
       );
     }
@@ -41,6 +41,7 @@ class AuthService {
   );
   Future<MeModel> fetchMe() async =>
       MeModel.fromJson(await _api.get(ApiConstants.me));
+
   /// Always signs out on this phone. Without internet the server session
   /// can't be closed, but the worker must not be left half signed in.
   Future<void> logout() async {

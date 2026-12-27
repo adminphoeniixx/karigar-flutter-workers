@@ -111,7 +111,7 @@ const hinglishAppTextTranslations = <String, String>{
   'Accommodation': 'Rehne ki jagah',
   'Account & security': 'Account aur security',
   'Achievements': 'Uplabdhiyan',
-  'Add Aadhaar to get a Verified badge — verified workers get 2x more responses. You can skip and do this later.': 'Verified badge ke liye Aadhaar jodein — verified karigaron ko 2 guna zyada jawab milte hain. Abhi skip karke baad mein bhi kar sakte hain.',
+  'Add Aadhaar to get a Verified badge — verified karigars get 2x more responses. You can skip and do this later.': 'Verified badge ke liye Aadhaar jodein — verified karigaron ko 2 guna zyada jawab milte hain. Abhi skip karke baad mein bhi kar sakte hain.',
   'Add a resume to improve your match': 'Match behtar karne ke liye resume jodein',
   'Add another job': 'Ek aur job jodein',
   'Add photo': 'Photo jodein',
@@ -144,7 +144,7 @@ const hinglishAppTextTranslations = <String, String>{
   'Basic — add more details': 'Basic — aur details jodein',
   'Below 10th': '10vi se kam',
   'Bonus / incentive': 'Bonus / incentive',
-  'Built for India\'s skilled workers. Verified jobs, direct hiring, on-time payments.': 'Bharat ke hunarmand karigaron ke liye. Verified jobs, seedhi hiring, samay par payment.',
+  'Built for India\'s skilled karigars. Verified jobs, direct hiring, on-time payments.': 'Bharat ke hunarmand karigaron ke liye. Verified jobs, seedhi hiring, samay par payment.',
   'By continuing you agree to our Terms & Privacy Policy.': 'Aage badhkar aap hamari Terms aur Privacy Policy maante hain.',
   'Category': 'Category',
   'Change any line you like. The preview updates as you type.': 'Koi bhi line badal sakte hain. Likhte hi preview badal jaata hai.',
@@ -194,7 +194,7 @@ const hinglishAppTextTranslations = <String, String>{
   'Education (one per line)': 'Padhai (har line mein ek)',
   'Employer phone number is not available for this job.': 'Is job ke employer ka number nahi hai.',
   'Employers can message you after you apply for a job.': 'Job par apply karne ke baad employer aapko message kar sakte hain.',
-  'Employers prefer workers who speak their language. Choose all that apply.': 'Employer apni bhasha bolne wale karigar pasand karte hain. Jo bhi bolte hain sab chunein.',
+  'Employers prefer karigars who speak their language. Choose all that apply.': 'Employer apni bhasha bolne wale karigar pasand karte hain. Jo bhi bolte hain sab chunein.',
   'Employers will see this on your profile.': 'Employer ise aapke profile par dekhenge.',
   'Email (optional)': 'Email (zaroori nahi)',
   'Enter a valid 10-digit mobile number.': 'Sahi 10 ank ka mobile number daalein.',
@@ -486,8 +486,8 @@ const hinglishAppTextTranslations = <String, String>{
   'Within 5 km': '5 km ke andar',
   'Work experience': 'Kaam ka anubhav',
   'Work points (one per line)': 'Kaam ki baatein (har line mein ek)',
-  'Worker': 'Karigar',
-  'Worker · We\'ll send you a one-time code': 'Karigar · Hum aapko ek OTP bhejenge',
+  'Karigar': 'Karigar',
+  'Karigar · We\'ll send you a one-time code': 'Karigar · Hum aapko ek OTP bhejenge',
   'Working days': 'Kaam ke din',
   'Workshop / company': 'Workshop / company',
   'Write again with AI': 'AI se dobara likhein',
@@ -861,8 +861,8 @@ const appTextTranslations = <String, Map<String, String>>{
     "Verify & Continue": "सत्यापित करके आगे बढ़ें",
     "Enter the 4-digit code sent to": "यहां भेजा गया 4 अंकों का कोड दर्ज करें",
     "Resend available in 30s": "30 सेकंड बाद फिर भेज सकते हैं",
-    "Worker · We'll send you a one-time code":
-        "कामगार · हम एक बार इस्तेमाल होने वाला कोड भेजेंगे",
+    "Karigar · We'll send you a one-time code":
+        "कारीगर · हम एक बार इस्तेमाल होने वाला कोड भेजेंगे",
     "Job updates will be sent to this number.":
         "नौकरी की जानकारी इस नंबर पर भेजी जाएगी।",
     "Set up your profile": "अपनी प्रोफ़ाइल बनाएं",
@@ -878,7 +878,7 @@ const appTextTranslations = <String, Map<String, String>>{
     "ITI / Diploma": "ITI / डिप्लोमा",
     "Graduate": "स्नातक",
     "Post Graduate": "स्नातकोत्तर",
-    "Worker": "कामगार",
+    "Karigar": "कारीगर",
     "Daily": "दैनिक",
     "Hourly": "प्रति घंटा",
     "Monthly": "मासिक",
@@ -887,12 +887,12 @@ const appTextTranslations = <String, Map<String, String>>{
     "years": "वर्ष",
     "/day": "/दिन",
     "Find work,\nnear your home.": "अपने घर के पास,\nकाम पाएं।",
-    "Built for India's skilled workers. Verified jobs, direct hiring, on-time payments.":
-        "भारत के कुशल कामगारों के लिए। सत्यापित नौकरियां, सीधी भर्ती, समय पर भुगतान।",
-    "For workers · Employer? karigar.in":
-        "कामगारों के लिए · नियोक्ता? karigar.in",
-    "For workers · Employer? Superkarigar.com":
-        "कामगारों के लिए · नियोक्ता? Superkarigar.com",
+    "Built for India's skilled karigars. Verified jobs, direct hiring, on-time payments.":
+        "भारत के कुशल कारीगरों के लिए। सत्यापित नौकरियां, सीधी भर्ती, समय पर भुगतान।",
+    "For karigars · Employer? karigar.in":
+        "कारीगरों के लिए · नियोक्ता? karigar.in",
+    "For karigars · Employer? Superkarigar.com":
+        "कारीगरों के लिए · नियोक्ता? Superkarigar.com",
     "See jobs near you": "अपने पास की नौकरियां देखें",
     "KYC-verified employers": "KYC-सत्यापित नियोक्ता",
     "By continuing you agree to our Terms & Privacy Policy.":
@@ -901,14 +901,14 @@ const appTextTranslations = <String, Map<String, String>>{
         "नियोक्ता इसे आपकी प्रोफ़ाइल पर देखेंगे।",
     "We'll show you jobs near this location first.":
         "पहले इस स्थान के पास की नौकरियां दिखाएंगे।",
-    "Employers prefer workers who speak their language. Choose all that apply.":
-        "नियोक्ता अपनी भाषा बोलने वाले कामगार पसंद करते हैं। सभी उपयुक्त भाषाएं चुनें।",
+    "Employers prefer karigars who speak their language. Choose all that apply.":
+        "नियोक्ता अपनी भाषा बोलने वाले कारीगर पसंद करते हैं। सभी उपयुक्त भाषाएं चुनें।",
     "Some jobs need a minimum education. This helps us match you.":
         "कुछ नौकरियों में न्यूनतम शिक्षा जरूरी है। इससे सही नौकरी ढूंढने में मदद मिलती है।",
     "Pick your main category and add your skills — jobs are matched to these.":
         "मुख्य श्रेणी चुनें और कौशल जोड़ें — इसी आधार पर नौकरियां मिलेंगी।",
-    "Add Aadhaar to get a Verified badge — verified workers get 2x more responses. You can skip and do this later.":
-        "सत्यापित बैज के लिए आधार जोड़ें — सत्यापित कामगारों को 2 गुना अधिक जवाब मिलते हैं। इसे बाद में भी कर सकते हैं।",
+    "Add Aadhaar to get a Verified badge — verified karigars get 2x more responses. You can skip and do this later.":
+        "सत्यापित बैज के लिए आधार जोड़ें — सत्यापित कारीगरों को 2 गुना अधिक जवाब मिलते हैं। इसे बाद में भी कर सकते हैं।",
     "Tap to select. You can add more later in your profile.":
         "चुनने के लिए टैप करें। बाद में प्रोफ़ाइल में और जोड़ सकते हैं।",
     "Tap to change photo": "फ़ोटो बदलने के लिए टैप करें",
@@ -941,7 +941,7 @@ const appTextTranslations = <String, Map<String, String>>{
     "Never pay an advance fee for work. Report anything that seems suspicious.":
         "काम के लिए अग्रिम शुल्क कभी न दें। संदिग्ध बात की शिकायत करें।",
     "Super Karigar never charges you to work. Report any employer who asks for an advance fee.":
-        "कारीगर काम के लिए शुल्क नहीं लेता। अग्रिम शुल्क मांगने वाले नियोक्ता की शिकायत करें।",
+        "Super Karigar काम के लिए शुल्क नहीं लेता। अग्रिम शुल्क मांगने वाले नियोक्ता की शिकायत करें।",
     "Reload skills and categories": "कौशल और श्रेणियां फिर लोड करें",
     "Could not load cities. Tap to retry": "शहर लोड नहीं हुए। फिर कोशिश करें",
     "Could not load options. Tap to retry":
@@ -1097,8 +1097,8 @@ const appTextTranslations = <String, Map<String, String>>{
         "आधार फ़ोटो अपलोड करें\nJPG / PNG / PDF · अधिकतम 5MB",
     "Your session has expired. Please sign in again.":
         "आपका सत्र समाप्त हो गया। दोबारा लॉगिन करें।",
-    "This account cannot access the worker dashboard. Sign in with a worker account. If this is a worker account, contact support.":
-        "इस खाते को कामगार डैशबोर्ड का एक्सेस नहीं है। कामगार खाते से लॉगिन करें। यदि यह कामगार खाता है तो सहायता से संपर्क करें।",
+    "This account cannot open the karigar app. Sign in with a karigar account. If this is a karigar account, contact support.":
+        "इस खाते को कारीगर डैशबोर्ड का एक्सेस नहीं है। कारीगर खाते से लॉगिन करें। यदि यह कारीगर खाता है तो सहायता से संपर्क करें।",
     "You are now available for work.": "अब आप काम के लिए उपलब्ध हैं।",
     "Availability turned off.": "उपलब्धता बंद की गई।",
     "You're not available for work": "आप अभी काम के लिए उपलब्ध नहीं हैं",
@@ -1550,7 +1550,7 @@ const appTextTranslations = <String, Map<String, String>>{
     "Enter the 4-digit code sent to":
         "அனுப்பிய 4 இலக்கக் குறியீட்டை உள்ளிடவும்",
     "Resend available in 30s": "30 வினாடிகளில் மீண்டும் அனுப்பலாம்",
-    "Worker · We'll send you a one-time code":
+    "Karigar · We'll send you a one-time code":
         "தொழிலாளர் · ஒரு முறை குறியீடு அனுப்புவோம்",
     "Job updates will be sent to this number.":
         "வேலைத் தகவல்கள் இந்த எண்ணிற்கு அனுப்பப்படும்.",
@@ -1567,7 +1567,7 @@ const appTextTranslations = <String, Map<String, String>>{
     "ITI / Diploma": "ITI / பட்டயம்",
     "Graduate": "பட்டதாரி",
     "Post Graduate": "முதுகலை",
-    "Worker": "தொழிலாளர்",
+    "Karigar": "தொழிலாளர்",
     "Daily": "தினசரி",
     "Hourly": "மணிநேரம்",
     "Monthly": "மாதாந்திர",
@@ -1576,11 +1576,11 @@ const appTextTranslations = <String, Map<String, String>>{
     "years": "ஆண்டுகள்",
     "/day": "/நாள்",
     "Find work,\nnear your home.": "வீட்டிற்கு அருகில்,\nவேலை பெறுங்கள்.",
-    "Built for India's skilled workers. Verified jobs, direct hiring, on-time payments.":
+    "Built for India's skilled karigars. Verified jobs, direct hiring, on-time payments.":
         "இந்தியத் திறமையான தொழிலாளர்களுக்காக. சரிபார்க்கப்பட்ட வேலைகள், நேரடி நியமனம், உரிய நேரத்தில் ஊதியம்.",
-    "For workers · Employer? karigar.in":
+    "For karigars · Employer? karigar.in":
         "தொழிலாளர்களுக்காக · முதலாளியா? karigar.in",
-    "For workers · Employer? Superkarigar.com":
+    "For karigars · Employer? Superkarigar.com":
         "தொழிலாளர்களுக்காக · முதலாளியா? Superkarigar.com",
     "See jobs near you": "உங்கள் அருகிலுள்ள வேலைகளைப் பாருங்கள்",
     "KYC-verified employers": "KYC-சரிபார்க்கப்பட்ட முதலாளிகள்",
@@ -1590,13 +1590,13 @@ const appTextTranslations = <String, Map<String, String>>{
         "முதலாளிகள் இதை உங்கள் சுயவிவரத்தில் காண்பார்கள்.",
     "We'll show you jobs near this location first.":
         "முதலில் இந்த இடத்திற்கு அருகிலுள்ள வேலைகளைக் காட்டுவோம்.",
-    "Employers prefer workers who speak their language. Choose all that apply.":
+    "Employers prefer karigars who speak their language. Choose all that apply.":
         "தங்கள் மொழி பேசும் தொழிலாளர்களை முதலாளிகள் விரும்புவர். பொருந்தும் அனைத்தையும் தேர்ந்தெடுக்கவும்.",
     "Some jobs need a minimum education. This helps us match you.":
         "சில வேலைகளுக்குக் குறைந்தபட்ச கல்வி தேவை. பொருத்தமான வேலையைக் கண்டறிய இது உதவும்.",
     "Pick your main category and add your skills — jobs are matched to these.":
         "முக்கிய வகையைத் தேர்ந்தெடுத்து திறன்களைச் சேர்க்கவும் — இதன்படி வேலைகள் பொருத்தப்படும்.",
-    "Add Aadhaar to get a Verified badge — verified workers get 2x more responses. You can skip and do this later.":
+    "Add Aadhaar to get a Verified badge — verified karigars get 2x more responses. You can skip and do this later.":
         "சரிபார்ப்பு அடையாளத்திற்கு ஆதார் சேர்க்கவும் — சரிபார்க்கப்பட்டவர்களுக்கு 2 மடங்கு பதில்கள் கிடைக்கும். பின்னரும் செய்யலாம்.",
     "Tap to select. You can add more later in your profile.":
         "தேர்ந்தெடுக்கத் தட்டவும். பின்னர் மேலும் சேர்க்கலாம்.",
@@ -1633,7 +1633,7 @@ const appTextTranslations = <String, Map<String, String>>{
     "Never pay an advance fee for work. Report anything that seems suspicious.":
         "வேலைக்கு முன்பணம் செலுத்தாதீர்கள். சந்தேகமானவற்றைப் புகாரளிக்கவும்.",
     "Super Karigar never charges you to work. Report any employer who asks for an advance fee.":
-        "வேலைக்காக காரிகர் கட்டணம் வசூலிப்பதில்லை. முன்பணம் கேட்கும் முதலாளியைப் புகாரளிக்கவும்.",
+        "வேலைக்காக Super Karigar கட்டணம் வசூலிப்பதில்லை. முன்பணம் கேட்கும் முதலாளியைப் புகாரளிக்கவும்.",
     "Reload skills and categories": "திறன்கள் மற்றும் வகைகளை மீண்டும் ஏற்று",
     "Could not load cities. Tap to retry":
         "நகரங்களை ஏற்ற முடியவில்லை. மீண்டும் முயலவும்",
@@ -1794,7 +1794,7 @@ const appTextTranslations = <String, Map<String, String>>{
         "ஆதார் படத்தைப் பதிவேற்று\nJPG / PNG / PDF · அதிகபட்சம் 5MB",
     "Your session has expired. Please sign in again.":
         "உங்கள் அமர்வு முடிந்தது. மீண்டும் உள்நுழையவும்.",
-    "This account cannot access the worker dashboard. Sign in with a worker account. If this is a worker account, contact support.":
+    "This account cannot open the karigar app. Sign in with a karigar account. If this is a karigar account, contact support.":
         "இந்தக் கணக்கில் தொழிலாளர் முகப்பை அணுக முடியாது. தொழிலாளர் கணக்கில் உள்நுழையவும். இது தொழிலாளர் கணக்கெனில் உதவியைத் தொடர்புகொள்ளவும்.",
     "You are now available for work.": "இப்போது வேலைக்குத் தயாராக உள்ளீர்கள்.",
     "Availability turned off.": "கிடைக்கும் நிலை அணைக்கப்பட்டது.",
@@ -2232,7 +2232,7 @@ const appTextTranslations = <String, Map<String, String>>{
     "Verify & Continue": "ధృవీకరించి కొనసాగించండి",
     "Enter the 4-digit code sent to": "పంపిన 4 అంకెల కోడ్ నమోదు చేయండి",
     "Resend available in 30s": "30 సెకన్లలో మళ్లీ పంపవచ్చు",
-    "Worker · We'll send you a one-time code":
+    "Karigar · We'll send you a one-time code":
         "కార్మికుడు · ఒకసారి వాడే కోడ్ పంపుతాము",
     "Job updates will be sent to this number.":
         "ఉద్యోగ సమాచారం ఈ నంబరుకు పంపబడుతుంది.",
@@ -2249,7 +2249,7 @@ const appTextTranslations = <String, Map<String, String>>{
     "ITI / Diploma": "ITI / డిప్లొమా",
     "Graduate": "డిగ్రీ",
     "Post Graduate": "పోస్ట్ గ్రాడ్యుయేట్",
-    "Worker": "కార్మికుడు",
+    "Karigar": "కార్మికుడు",
     "Daily": "రోజువారీ",
     "Hourly": "గంటకు",
     "Monthly": "నెలవారీ",
@@ -2258,10 +2258,10 @@ const appTextTranslations = <String, Map<String, String>>{
     "years": "సంవత్సరాలు",
     "/day": "/రోజు",
     "Find work,\nnear your home.": "మీ ఇంటి దగ్గర,\nపని పొందండి.",
-    "Built for India's skilled workers. Verified jobs, direct hiring, on-time payments.":
+    "Built for India's skilled karigars. Verified jobs, direct hiring, on-time payments.":
         "భారత నైపుణ్య కార్మికుల కోసం. ధృవీకరించిన ఉద్యోగాలు, నేరుగా నియామకం, సకాలంలో చెల్లింపు.",
-    "For workers · Employer? karigar.in": "కార్మికుల కోసం · యజమానా? karigar.in",
-    "For workers · Employer? Superkarigar.com":
+    "For karigars · Employer? karigar.in": "కార్మికుల కోసం · యజమానా? karigar.in",
+    "For karigars · Employer? Superkarigar.com":
         "కార్మికుల కోసం · యజమానా? Superkarigar.com",
     "See jobs near you": "మీ దగ్గర ఉద్యోగాలను చూడండి",
     "KYC-verified employers": "KYC-ధృవీకరించిన యజమానులు",
@@ -2271,13 +2271,13 @@ const appTextTranslations = <String, Map<String, String>>{
         "యజమానులు మీ ప్రొఫైల్‌లో దీనిని చూస్తారు.",
     "We'll show you jobs near this location first.":
         "ముందుగా ఈ ప్రదేశానికి దగ్గరలోని ఉద్యోగాలు చూపిస్తాము.",
-    "Employers prefer workers who speak their language. Choose all that apply.":
+    "Employers prefer karigars who speak their language. Choose all that apply.":
         "తమ భాష మాట్లాడే కార్మికులను యజమానులు ఇష్టపడతారు. వర్తించే అన్నింటినీ ఎంచుకోండి.",
     "Some jobs need a minimum education. This helps us match you.":
         "కొన్ని ఉద్యోగాలకు కనీస విద్య అవసరం. సరైన ఉద్యోగం చూపడంలో ఇది సహాయపడుతుంది.",
     "Pick your main category and add your skills — jobs are matched to these.":
         "ప్రధాన వర్గం ఎంచుకుని నైపుణ్యాలు జోడించండి — వీటి ఆధారంగా ఉద్యోగాలు సరిపోలుతాయి.",
-    "Add Aadhaar to get a Verified badge — verified workers get 2x more responses. You can skip and do this later.":
+    "Add Aadhaar to get a Verified badge — verified karigars get 2x more responses. You can skip and do this later.":
         "ధృవీకరణ బ్యాడ్జ్ కోసం ఆధార్ జోడించండి — ధృవీకరించిన వారికి 2 రెట్లు స్పందనలు వస్తాయి. తర్వాత కూడా చేయవచ్చు.",
     "Tap to select. You can add more later in your profile.":
         "ఎంచుకోవడానికి తాకండి. తర్వాత ప్రొఫైల్‌లో మరిన్ని జోడించవచ్చు.",
@@ -2312,7 +2312,7 @@ const appTextTranslations = <String, Map<String, String>>{
     "Never pay an advance fee for work. Report anything that seems suspicious.":
         "పని కోసం ముందస్తు రుసుము చెల్లించవద్దు. అనుమానాస్పద విషయాన్ని నివేదించండి.",
     "Super Karigar never charges you to work. Report any employer who asks for an advance fee.":
-        "కరిగర్ పని కోసం రుసుము వసూలు చేయదు. ముందస్తు రుసుము అడిగే యజమానిని నివేదించండి.",
+        "Super Karigar పని కోసం రుసుము వసూలు చేయదు. ముందస్తు రుసుము అడిగే యజమానిని నివేదించండి.",
     "Reload skills and categories":
         "నైపుణ్యాలు మరియు వర్గాలు మళ్లీ లోడ్ చేయండి",
     "Could not load cities. Tap to retry":
@@ -2472,7 +2472,7 @@ const appTextTranslations = <String, Map<String, String>>{
         "ఆధార్ ఫోటో అప్‌లోడ్ చేయండి\nJPG / PNG / PDF · గరిష్ఠం 5MB",
     "Your session has expired. Please sign in again.":
         "మీ సెషన్ ముగిసింది. మళ్లీ లాగిన్ చేయండి.",
-    "This account cannot access the worker dashboard. Sign in with a worker account. If this is a worker account, contact support.":
+    "This account cannot open the karigar app. Sign in with a karigar account. If this is a karigar account, contact support.":
         "ఈ ఖాతాకు కార్మిక డ్యాష్‌బోర్డ్ అనుమతి లేదు. కార్మిక ఖాతాతో లాగిన్ చేయండి. ఇది కార్మిక ఖాతా అయితే సహాయాన్ని సంప్రదించండి.",
     "You are now available for work.": "ఇప్పుడు మీరు పనికి అందుబాటులో ఉన్నారు.",
     "Availability turned off.": "అందుబాటు ఆఫ్ చేయబడింది.",
@@ -2902,8 +2902,8 @@ const appTextTranslations = <String, Map<String, String>>{
     "Verify & Continue": "যাচাই করে এগিয়ে যান",
     "Enter the 4-digit code sent to": "পাঠানো ৪ সংখ্যার কোড লিখুন",
     "Resend available in 30s": "৩০ সেকেন্ড পরে আবার পাঠান",
-    "Worker · We'll send you a one-time code":
-        "কর্মী · আমরা একবার ব্যবহারের কোড পাঠাব",
+    "Karigar · We'll send you a one-time code":
+        "কারিগর · আমরা একবার ব্যবহারের কোড পাঠাব",
     "Job updates will be sent to this number.":
         "চাকরির খবর এই নম্বরে পাঠানো হবে।",
     "Set up your profile": "আপনার প্রোফাইল তৈরি করুন",
@@ -2919,7 +2919,7 @@ const appTextTranslations = <String, Map<String, String>>{
     "ITI / Diploma": "ITI / ডিপ্লোমা",
     "Graduate": "স্নাতক",
     "Post Graduate": "স্নাতকোত্তর",
-    "Worker": "কর্মী",
+    "Karigar": "কারিগর",
     "Daily": "দৈনিক",
     "Hourly": "ঘণ্টায়",
     "Monthly": "মাসিক",
@@ -2928,12 +2928,12 @@ const appTextTranslations = <String, Map<String, String>>{
     "years": "বছর",
     "/day": "/দিন",
     "Find work,\nnear your home.": "বাড়ির কাছে,\nকাজ খুঁজুন।",
-    "Built for India's skilled workers. Verified jobs, direct hiring, on-time payments.":
-        "ভারতের দক্ষ কর্মীদের জন্য। যাচাইকৃত চাকরি, সরাসরি নিয়োগ, সময়মতো বেতন।",
-    "For workers · Employer? karigar.in":
-        "কর্মীদের জন্য · নিয়োগকর্তা? karigar.in",
-    "For workers · Employer? Superkarigar.com":
-        "কর্মীদের জন্য · নিয়োগকর্তা? Superkarigar.com",
+    "Built for India's skilled karigars. Verified jobs, direct hiring, on-time payments.":
+        "ভারতের দক্ষ কারিগরদের জন্য। যাচাইকৃত চাকরি, সরাসরি নিয়োগ, সময়মতো বেতন।",
+    "For karigars · Employer? karigar.in":
+        "কারিগরদের জন্য · নিয়োগকর্তা? karigar.in",
+    "For karigars · Employer? Superkarigar.com":
+        "কারিগরদের জন্য · নিয়োগকর্তা? Superkarigar.com",
     "See jobs near you": "আপনার কাছে চাকরি দেখুন",
     "KYC-verified employers": "KYC-যাচাইকৃত নিয়োগকর্তা",
     "By continuing you agree to our Terms & Privacy Policy.":
@@ -2942,14 +2942,14 @@ const appTextTranslations = <String, Map<String, String>>{
         "নিয়োগকর্তারা আপনার প্রোফাইলে এটি দেখবেন।",
     "We'll show you jobs near this location first.":
         "আগে এই জায়গার কাছের চাকরি দেখাব।",
-    "Employers prefer workers who speak their language. Choose all that apply.":
-        "নিয়োগকর্তারা তাঁদের ভাষা বলা কর্মী পছন্দ করেন। প্রযোজ্য সব বাছুন।",
+    "Employers prefer karigars who speak their language. Choose all that apply.":
+        "নিয়োগকর্তারা তাঁদের ভাষা বলা কারিগর পছন্দ করেন। প্রযোজ্য সব বাছুন।",
     "Some jobs need a minimum education. This helps us match you.":
         "কিছু কাজে ন্যূনতম শিক্ষা লাগে। উপযুক্ত কাজ খুঁজতে এটি সাহায্য করে।",
     "Pick your main category and add your skills — jobs are matched to these.":
         "মূল বিভাগ বেছে দক্ষতা যোগ করুন — এর ভিত্তিতে চাকরি মিলবে।",
-    "Add Aadhaar to get a Verified badge — verified workers get 2x more responses. You can skip and do this later.":
-        "যাচাইকৃত ব্যাজের জন্য আধার যোগ করুন — যাচাইকৃত কর্মীরা ২ গুণ সাড়া পান। পরেও করতে পারেন।",
+    "Add Aadhaar to get a Verified badge — verified karigars get 2x more responses. You can skip and do this later.":
+        "যাচাইকৃত ব্যাজের জন্য আধার যোগ করুন — যাচাইকৃত কারিগররা ২ গুণ সাড়া পান। পরেও করতে পারেন।",
     "Tap to select. You can add more later in your profile.":
         "বাছতে ট্যাপ করুন। পরে প্রোফাইলে আরও যোগ করতে পারেন।",
     "Tap to change photo": "ছবি বদলাতে ট্যাপ করুন",
@@ -2983,7 +2983,7 @@ const appTextTranslations = <String, Map<String, String>>{
     "Never pay an advance fee for work. Report anything that seems suspicious.":
         "কাজের জন্য অগ্রিম টাকা দেবেন না। সন্দেহজনক বিষয় জানান।",
     "Super Karigar never charges you to work. Report any employer who asks for an advance fee.":
-        "কারিগর কাজের জন্য টাকা নেয় না। অগ্রিম টাকা চাওয়া নিয়োগকর্তার অভিযোগ করুন।",
+        "Super Karigar কাজের জন্য টাকা নেয় না। অগ্রিম টাকা চাওয়া নিয়োগকর্তার অভিযোগ করুন।",
     "Reload skills and categories": "দক্ষতা ও বিভাগ আবার লোড করুন",
     "Could not load cities. Tap to retry": "শহর লোড হয়নি। আবার চেষ্টা করুন",
     "Could not load options. Tap to retry":
@@ -3139,8 +3139,8 @@ const appTextTranslations = <String, Map<String, String>>{
         "আধার ছবি আপলোড করুন\nJPG / PNG / PDF · সর্বোচ্চ 5MB",
     "Your session has expired. Please sign in again.":
         "আপনার সেশন শেষ। আবার লগইন করুন।",
-    "This account cannot access the worker dashboard. Sign in with a worker account. If this is a worker account, contact support.":
-        "এই অ্যাকাউন্টে কর্মীর ড্যাশবোর্ডের অনুমতি নেই। কর্মীর অ্যাকাউন্টে লগইন করুন। এটি কর্মীর অ্যাকাউন্ট হলে সহায়তায় যোগাযোগ করুন।",
+    "This account cannot open the karigar app. Sign in with a karigar account. If this is a karigar account, contact support.":
+        "এই অ্যাকাউন্টে কারিগরের ড্যাশবোর্ডের অনুমতি নেই। কারিগরের অ্যাকাউন্টে লগইন করুন। এটি কারিগরের অ্যাকাউন্ট হলে সহায়তায় যোগাযোগ করুন।",
     "You are now available for work.": "এখন আপনি কাজের জন্য উপলব্ধ।",
     "Availability turned off.": "উপলব্ধতা বন্ধ হয়েছে।",
     "You're not available for work": "আপনি এখন কাজের জন্য উপলব্ধ নন",
@@ -3568,8 +3568,8 @@ const appTextTranslations = <String, Map<String, String>>{
     "Verify & Continue": "पडताळून पुढे जा",
     "Enter the 4-digit code sent to": "पाठवलेला 4 अंकी कोड भरा",
     "Resend available in 30s": "30 सेकंदांनी पुन्हा पाठवता येईल",
-    "Worker · We'll send you a one-time code":
-        "कामगार · आम्ही एकदा वापरण्याचा कोड पाठवू",
+    "Karigar · We'll send you a one-time code":
+        "कारागीर · आम्ही एकदा वापरण्याचा कोड पाठवू",
     "Job updates will be sent to this number.":
         "नोकरीची माहिती या क्रमांकावर पाठवली जाईल.",
     "Set up your profile": "तुमची प्रोफाइल तयार करा",
@@ -3585,7 +3585,7 @@ const appTextTranslations = <String, Map<String, String>>{
     "ITI / Diploma": "ITI / पदविका",
     "Graduate": "पदवीधर",
     "Post Graduate": "पदव्युत्तर",
-    "Worker": "कामगार",
+    "Karigar": "कारागीर",
     "Daily": "दैनिक",
     "Hourly": "ताशी",
     "Monthly": "मासिक",
@@ -3594,11 +3594,11 @@ const appTextTranslations = <String, Map<String, String>>{
     "years": "वर्षे",
     "/day": "/दिवस",
     "Find work,\nnear your home.": "घराच्या जवळ,\nकाम मिळवा.",
-    "Built for India's skilled workers. Verified jobs, direct hiring, on-time payments.":
-        "भारतातील कुशल कामगारांसाठी. पडताळलेल्या नोकऱ्या, थेट भरती, वेळेवर वेतन.",
-    "For workers · Employer? karigar.in": "कामगारांसाठी · नियोक्ता? karigar.in",
-    "For workers · Employer? Superkarigar.com":
-        "कामगारांसाठी · नियोक्ता? Superkarigar.com",
+    "Built for India's skilled karigars. Verified jobs, direct hiring, on-time payments.":
+        "भारतातील कुशल कारागिरांसाठी. पडताळलेल्या नोकऱ्या, थेट भरती, वेळेवर वेतन.",
+    "For karigars · Employer? karigar.in": "कारागिरांसाठी · नियोक्ता? karigar.in",
+    "For karigars · Employer? Superkarigar.com":
+        "कारागिरांसाठी · नियोक्ता? Superkarigar.com",
     "See jobs near you": "तुमच्या जवळील नोकऱ्या पहा",
     "KYC-verified employers": "KYC-सत्यापित नियोक्ते",
     "By continuing you agree to our Terms & Privacy Policy.":
@@ -3607,14 +3607,14 @@ const appTextTranslations = <String, Map<String, String>>{
         "नियोक्ते हे तुमच्या प्रोफाइलवर पाहतील.",
     "We'll show you jobs near this location first.":
         "आधी या ठिकाणाजवळील नोकऱ्या दाखवू.",
-    "Employers prefer workers who speak their language. Choose all that apply.":
-        "नियोक्ते त्यांची भाषा बोलणारे कामगार पसंत करतात. लागू असलेल्या सर्व भाषा निवडा.",
+    "Employers prefer karigars who speak their language. Choose all that apply.":
+        "नियोक्ते त्यांची भाषा बोलणारे कारागीर पसंत करतात. लागू असलेल्या सर्व भाषा निवडा.",
     "Some jobs need a minimum education. This helps us match you.":
         "काही नोकऱ्यांसाठी किमान शिक्षण हवे. योग्य नोकरी शोधण्यात याची मदत होते.",
     "Pick your main category and add your skills — jobs are matched to these.":
         "मुख्य श्रेणी निवडून कौशल्ये जोडा — त्यानुसार नोकऱ्या जुळवल्या जातील.",
-    "Add Aadhaar to get a Verified badge — verified workers get 2x more responses. You can skip and do this later.":
-        "पडताळणी बॅजसाठी आधार जोडा — पडताळलेल्या कामगारांना 2 पट प्रतिसाद मिळतात. नंतरही करू शकता.",
+    "Add Aadhaar to get a Verified badge — verified karigars get 2x more responses. You can skip and do this later.":
+        "पडताळणी बॅजसाठी आधार जोडा — पडताळलेल्या कारागिरांना 2 पट प्रतिसाद मिळतात. नंतरही करू शकता.",
     "Tap to select. You can add more later in your profile.":
         "निवडण्यासाठी टॅप करा. नंतर प्रोफाइलमध्ये आणखी जोडू शकता.",
     "Tap to change photo": "फोटो बदलण्यासाठी टॅप करा",
@@ -3647,7 +3647,7 @@ const appTextTranslations = <String, Map<String, String>>{
     "Never pay an advance fee for work. Report anything that seems suspicious.":
         "कामासाठी आगाऊ शुल्क देऊ नका. संशयास्पद गोष्टीची तक्रार करा.",
     "Super Karigar never charges you to work. Report any employer who asks for an advance fee.":
-        "कारिगर कामासाठी शुल्क घेत नाही. आगाऊ शुल्क मागणाऱ्या नियोक्त्याची तक्रार करा.",
+        "Super Karigar कामासाठी शुल्क घेत नाही. आगाऊ शुल्क मागणाऱ्या नियोक्त्याची तक्रार करा.",
     "Reload skills and categories": "कौशल्ये आणि श्रेणी पुन्हा लोड करा",
     "Could not load cities. Tap to retry":
         "शहरे लोड झाली नाहीत. पुन्हा प्रयत्न करा",
@@ -3805,8 +3805,8 @@ const appTextTranslations = <String, Map<String, String>>{
         "आधार फोटो अपलोड करा\nJPG / PNG / PDF · कमाल 5MB",
     "Your session has expired. Please sign in again.":
         "तुमचे सत्र संपले. पुन्हा लॉगिन करा.",
-    "This account cannot access the worker dashboard. Sign in with a worker account. If this is a worker account, contact support.":
-        "या खात्याला कामगार डॅशबोर्डचा प्रवेश नाही. कामगार खात्याने लॉगिन करा. हे कामगार खाते असल्यास मदतीशी संपर्क करा.",
+    "This account cannot open the karigar app. Sign in with a karigar account. If this is a karigar account, contact support.":
+        "या खात्याला कारागीर डॅशबोर्डचा प्रवेश नाही. कारागीर खात्याने लॉगिन करा. हे कारागीर खाते असल्यास मदतीशी संपर्क करा.",
     "You are now available for work.": "आता तुम्ही कामासाठी उपलब्ध आहात.",
     "Availability turned off.": "उपलब्धता बंद केली.",
     "You're not available for work": "तुम्ही सध्या कामासाठी उपलब्ध नाही",

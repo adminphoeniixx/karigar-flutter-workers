@@ -888,7 +888,7 @@ class _MapPinPickerState extends State<_MapPinPicker> {
               children: [
                 TileLayer(
                   urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                  userAgentPackageName: 'com.superkarigar.worker',
+                  userAgentPackageName: 'com.superkarigar.workerapp',
                 ),
                 MarkerLayer(
                   markers: [
@@ -1009,7 +1009,13 @@ class _JobsApiFilterSheetState extends State<JobsApiFilterSheet> {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
+    // Room for the keyboard, or the wage boxes sit behind it (27 Dec 2026).
+    padding: EdgeInsets.fromLTRB(
+      20,
+      0,
+      20,
+      28 + MediaQuery.viewInsetsOf(context).bottom,
+    ),
     child: SingleChildScrollView(
       child: Column(
         mainAxisSize: MainAxisSize.min,

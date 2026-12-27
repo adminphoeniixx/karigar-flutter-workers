@@ -30,7 +30,12 @@ class FeedLocationService {
 
   /// Metres between two positions.
   static double distanceBetween(FeedPosition a, FeedPosition b) =>
-      Geolocator.distanceBetween(a.latitude, a.longitude, b.latitude, b.longitude);
+      Geolocator.distanceBetween(
+        a.latitude,
+        a.longitude,
+        b.latitude,
+        b.longitude,
+      );
 
   Future<FeedPosition?> current({bool requestPermission = false}) async {
     try {

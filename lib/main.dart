@@ -28,7 +28,9 @@ import 'services/push_notification_service.dart';
 import 'services/worker_api_service.dart';
 import 'services/feed_location_service.dart';
 import 'services/app_launch_service.dart';
+import 'services/app_version.dart';
 import 'widgets/formatted_text.dart';
+import 'widgets/mobile_number_formatter.dart';
 
 part 'models/job.dart';
 part 'widgets/app_language_button.dart';
@@ -80,6 +82,7 @@ Future<void> _initializeApp() async {
     savedLanguage = 'hi';
   }
   selectedLanguageCode.value = savedLanguage;
+  ApiClient.instance.language = () => selectedLanguageCode.value;
   // The theme used to live only on the server and was applied only when
   // Settings opened, so every app start came up light.
   if (preferences.getString(appThemeKey) == 'dark') {
@@ -441,7 +444,7 @@ class KarigarApp extends StatelessWidget {
         valueListenable: appThemeMode,
         builder: (context, mode, _) => MaterialApp(
           debugShowCheckedModeBanner: false,
-          title: 'Super Karigar Worker',
+          title: 'Super Karigar',
           theme: _theme(Brightness.light),
           darkTheme: _theme(Brightness.dark),
           themeMode: mode,

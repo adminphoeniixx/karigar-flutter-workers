@@ -81,13 +81,18 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Future<void> _verifyOtp() async {
+    if (auth.loading) return;
     final code = otpController.text;
     if (code.length != 4) {
       _message('Enter the 4-digit OTP.');
       return;
     }
     if (!await auth.verifyOtp(phone.text, code)) {
-      if (mounted) _message(auth.error!);
+      if (!mounted) return;
+      _message(auth.error!);
+      // Ready for the next try, not one more tap on the same wrong code.
+      setState(otpController.clear);
+      otpFocusNode.requestFocus();
       return;
     }
     // The language picked on this screen goes to the new session too.
@@ -149,7 +154,7 @@ class _LoginPageState extends State<LoginPage> {
           ),
           const SizedBox(height: 6),
           const AppText(
-            "Worker · We'll send you a one-time code",
+            "Karigar · We'll send you a one-time code",
             style: TextStyle(color: muted, fontSize: 15),
           ),
           const SizedBox(height: 24),
@@ -197,8 +202,9 @@ class _LoginPageState extends State<LoginPage> {
                     child: TextField(
                       controller: phone,
                       keyboardType: TextInputType.phone,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      maxLength: 10,
+                      inputFormatters: const [MobileNumberFormatter()],
+                      textInputAction: TextInputAction.done,
+                      onSubmitted: (_) => _sendOtp(),
                       decoration: InputDecoration(
                         counterText: '',
                         hintText: context.tr('98765 43210'),
@@ -289,7 +295,12 @@ class _LoginPageState extends State<LoginPage> {
                             FilteringTextInputFormatter.digitsOnly,
                             LengthLimitingTextInputFormatter(4),
                           ],
-                          onChanged: (_) => setState(() {}),
+                          // The keyboard covers the Verify button, so the fourth
+                          // digit (typed or filled in from the SMS) sends the code.
+                          onChanged: (code) {
+                            setState(() {});
+                            if (code.length == 4) _verifyOtp();
+                          },
                           onSubmitted: (_) => _verifyOtp(),
                         ),
                       ),

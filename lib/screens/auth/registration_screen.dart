@@ -26,6 +26,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
   final wageController = TextEditingController();
   final aadhaarController = TextEditingController();
   File? aadhaarDoc;
+  bool aadhaarPhotoRequired = false;
   int travelRadiusKm = 15;
   bool submitting = false;
   String education = '10th Pass';
@@ -57,7 +58,11 @@ class _RegistrationPageState extends State<RegistrationPage> {
   }
 
   Future<void> _pickKycDocument() async {
-    final picked = await pickAppImage(context, imageQuality: 90);
+    final picked = await pickAppImage(
+      context,
+      imageQuality: 90,
+      maxWidth: documentPhotoWidth,
+    );
     if (picked == null || !mounted) return;
     final file = File(picked.path);
     if (await file.length() > 4 * 1024 * 1024) {
@@ -80,6 +85,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
           skills = reference.skills.toSet().toList();
           categories = reference.jobCategories.toSet().toList();
           languages = reference.spokenLanguages.toSet().toList();
+          aadhaarPhotoRequired = reference.verification.workerPhotoRequired;
         });
       }
     } on ApiException catch (error) {
@@ -473,6 +479,12 @@ class _RegistrationPageState extends State<RegistrationPage> {
             statusCode: 422,
           );
         }
+        if (aadhaarPhotoRequired && aadhaarDoc == null) {
+          throw ApiException(
+            'Upload a photo of your Aadhaar card.',
+            statusCode: 422,
+          );
+        }
         await workerApi.submitKyc(aadhaar: aadhaar, aadhaarDoc: aadhaarDoc);
       }
       unawaited(MetaEventsService.instance.registrationCompleted());
@@ -508,10 +520,10 @@ class _RegistrationPageState extends State<RegistrationPage> {
     final subs = [
       'Employers will see this on your profile.',
       "We'll show you jobs near this location first.",
-      'Employers prefer workers who speak their language. Choose all that apply.',
+      'Employers prefer karigars who speak their language. Choose all that apply.',
       'Some jobs need a minimum education. This helps us match you.',
       'Pick your main category and add your skills — jobs are matched to these.',
-      'Add Aadhaar to get a Verified badge — verified workers get 2x more responses. You can skip and do this later.',
+      'Add Aadhaar to get a Verified badge — verified karigars get 2x more responses. You can skip and do this later.',
     ];
     final out = <Widget>[
       Row(
@@ -867,7 +879,9 @@ class _RegistrationPageState extends State<RegistrationPage> {
         ),
         UploadTile(
           aadhaarDoc == null
-              ? 'Upload Aadhaar photo (optional)\nJPG / PNG · max 4MB'
+              ? aadhaarPhotoRequired
+                    ? 'Upload Aadhaar photo\nJPG / PNG · max 4MB'
+                    : 'Upload Aadhaar photo (optional)\nJPG / PNG · max 4MB'
               : aadhaarDoc!.path.split(Platform.pathSeparator).last,
           LucideIcons.upload,
           dashed: true,

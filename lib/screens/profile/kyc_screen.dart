@@ -12,6 +12,9 @@ class _KycDraft {
   final number = TextEditingController(),
       alternateNumber = TextEditingController();
   bool missing = false, hasExistingFile = false;
+
+  /// "XXXX XXXX 1234" when the server already has the number.
+  String? numberOnFile;
   String? alternate;
   File? file, alternateFile;
   void dispose() {
@@ -27,6 +30,7 @@ class _KycPageState extends State<KycPage> {
   DigilockerModel? digilocker;
   bool startingDigilocker = false;
   bool loading = true, submitting = false, unavailable = false;
+  bool photoRequired = false;
 
   @override
   void initState() {
@@ -68,6 +72,7 @@ class _KycPageState extends State<KycPage> {
         return _fallback();
       });
       if (!mounted) return;
+      photoRequired = reference.verification.workerPhotoRequired;
       existing = result.kyc;
       digilocker = result.digilocker;
       for (final definition in definitions) {
@@ -78,7 +83,10 @@ class _KycPageState extends State<KycPage> {
         }
         if (record != null) {
           draft.missing = record.missing;
-          draft.number.text = record.number ?? '';
+          // The server only gives back "XXXX XXXX 1234": it is typed again.
+          final number = record.number ?? '';
+          draft.numberOnFile = number.isEmpty ? null : number;
+          draft.number.text = number.contains('X') ? '' : number;
           draft.hasExistingFile =
               record.hasFile || (record.alternate?.hasFile ?? false);
           draft.alternate = record.alternate?.type;
@@ -101,14 +109,53 @@ class _KycPageState extends State<KycPage> {
     }
   }
 
-  Future<void> _pick(_KycDraft draft, {required bool alternate}) async {
-    final result = await FilePicker.platform.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: const ['jpg', 'jpeg', 'png', 'pdf'],
+  /// The card in their hand, a photo they have, or the PDF from UIDAI. Only
+  /// files could be picked here, so a karigar had to take the photo first.
+  Future<File?> _pickDocument() async {
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      useSafeArea: true,
+      builder: (sheetContext) => SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (value, icon, label) in const [
+              ('camera', LucideIcons.camera, 'Take photo'),
+              ('gallery', LucideIcons.image, 'Choose from gallery'),
+              ('pdf', LucideIcons.fileText, 'Choose a PDF file'),
+            ])
+              ListTile(
+                leading: Icon(icon),
+                title: AppText(label),
+                onTap: () => Navigator.pop(sheetContext, value),
+              ),
+          ],
+        ),
+      ),
     );
-    final path = result?.files.single.path;
-    if (path == null) return;
-    final file = File(path);
+    if (choice == null || !mounted) return null;
+    if (choice == 'pdf') {
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: const ['pdf', 'jpg', 'jpeg', 'png'],
+      );
+      final path = result?.files.single.path;
+      return path == null ? null : File(path);
+    }
+    final picked = await pickAppImageFrom(
+      context,
+      choice == 'camera' ? ImageSource.camera : ImageSource.gallery,
+      imageQuality: 90,
+      maxWidth: documentPhotoWidth,
+    );
+    return picked == null ? null : File(picked.path);
+  }
+
+  Future<void> _pick(_KycDraft draft, {required bool alternate}) async {
+    final file = await _pickDocument();
+    if (file == null || !mounted) return;
     if (await file.length() > 5 * 1024 * 1024) {
       _message('Document must be 5 MB or smaller.');
       return;
@@ -152,12 +199,22 @@ class _KycPageState extends State<KycPage> {
             .trim()
             .replaceAll(' ', '')
             .toUpperCase();
-        if (number.isEmpty ||
-            !RegExp(draft.definition.pattern).hasMatch(number)) {
-          _message('Enter a valid ${draft.definition.label} number.');
+        // Only the photo of a number already sent: nothing to type again.
+        final photoOnly =
+            number.isEmpty && draft.numberOnFile != null && draft.file != null;
+        if (!photoOnly && !RegExp(draft.definition.pattern).hasMatch(number)) {
+          _message(
+            key == 'aadhaar'
+                ? 'Enter a valid 12-digit Aadhaar number.'
+                : 'Enter a valid ${draft.definition.label} number.',
+          );
           return;
         }
-        fields[draft.definition.numberField] = number;
+        if (photoRequired && draft.file == null && !draft.hasExistingFile) {
+          _message('Upload a photo of your Aadhaar card.');
+          return;
+        }
+        if (!photoOnly) fields[draft.definition.numberField] = number;
         if (draft.file != null) files['${key}_doc'] = draft.file!;
       }
     }
@@ -177,6 +234,23 @@ class _KycPageState extends State<KycPage> {
     } finally {
       if (mounted) setState(() => submitting = false);
     }
+  }
+
+  /// Waiting for an admin, but with a number and no photo of the card: they
+  /// have nothing to check it against (13 of the first 21, 27 Dec 2026).
+  _KycDraft? get _photoMissing {
+    if (existing?.status != 'pending' || digilocker?.verified == true) {
+      return null;
+    }
+    for (final draft in drafts) {
+      if (draft.definition.key == 'aadhaar' &&
+          !draft.missing &&
+          !draft.hasExistingFile &&
+          draft.numberOnFile != null) {
+        return draft;
+      }
+    }
+    return null;
   }
 
   Future<void> _verifyWithDigilocker() async {
@@ -335,6 +409,44 @@ class _KycPageState extends State<KycPage> {
                   ),
                 ),
               ],
+              if (_photoMissing case final draft?) ...[
+                const SizedBox(height: 16),
+                AppCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const AppText(
+                        'Aadhaar photo is missing',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 16,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      const AppText(
+                        'We have your number. Upload a photo of your Aadhaar card so that we can verify you.',
+                        style: TextStyle(color: muted, height: 1.4),
+                      ),
+                      const SizedBox(height: 12),
+                      UploadTile(
+                        draft.file?.path.split(Platform.pathSeparator).last ??
+                            'Upload Aadhaar photo / PDF',
+                        LucideIcons.upload,
+                        dashed: true,
+                        onTap: () => _pick(draft, alternate: false),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+                PrimaryButton(
+                  'Send photo',
+                  isLoading: submitting,
+                  onPressed: draft.file == null
+                      ? () => _message('Upload a photo of your Aadhaar card.')
+                      : _submit,
+                ),
+              ],
               if (existing == null || existing!.status == 'rejected') ...[
                 const SizedBox(height: 16),
                 ...drafts
@@ -365,18 +477,27 @@ class _KycPageState extends State<KycPage> {
             draft.definition.label,
             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
           ),
-          SwitchListTile.adaptive(
-            contentPadding: EdgeInsets.zero,
-            title: AppText(context.tr("I don't have this")),
-            value: draft.missing,
-            onChanged: (value) => setState(() => draft.missing = value),
+          // Its own Material: the card's colour hid the tap effect.
+          Material(
+            type: MaterialType.transparency,
+            child: SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              title: AppText(context.tr("I don't have this")),
+              value: draft.missing,
+              onChanged: (value) => setState(() => draft.missing = value),
+            ),
           ),
           if (!draft.missing) ...[
             const FieldLabel('Aadhaar number'),
             TextField(
               controller: draft.number,
+              keyboardType: TextInputType.number,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(12),
+              ],
               decoration: InputDecoration(
-                hintText: draft.definition.hint,
+                hintText: draft.numberOnFile ?? draft.definition.hint,
                 errorText: null,
               ),
             ),
@@ -385,6 +506,8 @@ class _KycPageState extends State<KycPage> {
               draft.file?.path.split(Platform.pathSeparator).last ??
                   (draft.hasExistingFile
                       ? 'Document on record'
+                      : photoRequired
+                      ? 'Upload Aadhaar photo / PDF'
                       : 'Upload Aadhaar photo / PDF (optional)'),
               LucideIcons.upload,
               dashed: true,
