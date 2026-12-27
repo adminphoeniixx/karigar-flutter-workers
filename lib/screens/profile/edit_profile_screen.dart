@@ -263,6 +263,18 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
   Future<void> _save() async {
     if (saving || loadingCities || loading || loadError != null) return;
+    final missing = [
+      if (state == null) 'State',
+      if (city == null) 'City / District',
+    ];
+    if (missing.isNotEmpty) {
+      _error(
+        context.trArgs('Please select: {fields}.', {
+          'fields': missing.map(context.tr).join(', '),
+        }),
+      );
+      return;
+    }
     setState(() => saving = true);
     try {
       final values = <String, dynamic>{

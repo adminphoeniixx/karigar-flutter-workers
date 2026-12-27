@@ -968,6 +968,9 @@ class _AuthGateState extends State<AuthGate> {
     return results.first as bool;
   }
 
+  // Signed in, but the sign-up form was closed halfway: it opens again.
+  bool _signUpUnfinished = false;
+
   Future<bool> _restoreSession() async {
     // The first frame always renders AppSplash before platform initialization.
     await WidgetsBinding.instance.endOfFrame;
@@ -980,6 +983,12 @@ class _AuthGateState extends State<AuthGate> {
       if (!user.isWorker) {
         await ApiClient.instance.setToken(null);
         return false;
+      }
+      try {
+        _signUpUnfinished =
+            (await WorkerApiService().profile()).signUpUnfinished;
+      } on ApiException {
+        // Without an answer the app opens as usual; the next start asks again.
       }
       return true;
     } on ApiException catch (error) {
@@ -1000,7 +1009,8 @@ class _AuthGateState extends State<AuthGate> {
         return const AppSplash();
       }
       unawaited(_showLanguagePrompt());
-      return snapshot.data == true ? const MainShell() : const OnboardingPage();
+      if (snapshot.data != true) return const OnboardingPage();
+      return _signUpUnfinished ? const RegistrationPage() : const MainShell();
     },
   );
 }

@@ -136,6 +136,14 @@ class WorkerProfileModel {
   String get name => data['name']?.toString() ?? '';
   int get completion => (data['completion'] as num?)?.toInt() ?? 0;
   bool get available => data['available'] == true;
+
+  /// Sign-up was left before the location or the work was saved.
+  bool get signUpUnfinished {
+    bool blank(String key) => (data[key]?.toString().trim() ?? '').isEmpty;
+    final skills = data['skills'];
+    return blank('state') || blank('city') || skills is! List || skills.isEmpty;
+  }
+
   String get fullAddress {
     final suppliedFullAddress =
         data['full_address']?.toString().trim() ??

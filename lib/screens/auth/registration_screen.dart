@@ -43,6 +43,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
   void initState() {
     super.initState();
     _loadStates();
+    _loadSaved();
   }
 
   @override
@@ -316,10 +317,10 @@ class _RegistrationPageState extends State<RegistrationPage> {
               flex: step == 5 ? 2 : 1,
               child: PrimaryButton(
                 step == 5 ? 'Finish setup' : 'Continue',
-                isLoading: step == 5 && submitting,
+                isLoading: submitting,
                 onPressed: () {
                   if (step < 5) {
-                    setState(() => step++);
+                    _next();
                   } else {
                     _finish();
                   }
@@ -332,36 +333,128 @@ class _RegistrationPageState extends State<RegistrationPage> {
     ),
   );
 
-  Future<void> _finish({bool skipKyc = false}) async {
-    if (submitting) return;
+  /// Whether the required answers of these steps are given; says what is missing.
+  bool _complete(List<int> steps) {
     final missing = <String>[
-      if (nameController.text.trim().isEmpty) 'name',
-      if (gender == null) 'gender',
-      if (selectedState == null) 'state',
-      if (selectedCity == null) 'city',
-      if (selectedLanguages.isEmpty) 'language',
-      if (selectedSkills.isEmpty && selectedCategory == null) 'skill/category',
+      if (steps.contains(0)) ...[
+        if (nameController.text.trim().isEmpty) 'name',
+        if (gender == null) 'Gender',
+      ],
+      if (steps.contains(1)) ...[
+        if (selectedState == null) 'State',
+        if (selectedCity == null) 'City / District',
+      ],
+      if (steps.contains(2) && selectedLanguages.isEmpty) 'language',
+      if (steps.contains(4) &&
+          selectedSkills.isEmpty &&
+          selectedCategory == null)
+        'skill/category',
     ];
-    if (missing.isNotEmpty) {
-      _showError(
-        context.trArgs('Please select: {fields}.', {
-          'fields': missing.map(context.tr).join(', '),
-        }),
-      );
+    if (missing.isEmpty) return true;
+    _showError(
+      context.trArgs('Please select: {fields}.', {
+        'fields': missing.map(context.tr).join(', '),
+      }),
+    );
+    return false;
+  }
+
+  Map<String, dynamic> _basics() => {
+    'name': nameController.text.trim(),
+    if (emailController.text.trim().isNotEmpty)
+      'email': emailController.text.trim(),
+    'gender': gender!.toLowerCase(),
+    'state': selectedState,
+    'city': selectedCity,
+    if (latitude != null) 'latitude': latitude,
+    if (longitude != null) 'longitude': longitude,
+    'travel_radius_km': travelRadiusKm,
+  };
+
+  /// On to the next step. The location is saved right here, so it is known
+  /// even when the rest of the form is never finished.
+  Future<void> _next() async {
+    if (submitting || !_complete([step])) return;
+    if (step == 1) {
+      setState(() => submitting = true);
+      try {
+        await workerApi.updateProfile(_basics());
+      } on ApiException catch (error) {
+        if (mounted) _showError(error.message);
+        return;
+      } finally {
+        if (mounted) setState(() => submitting = false);
+      }
+      if (!mounted) return;
+    }
+    setState(() => step++);
+  }
+
+  /// What an earlier, unfinished try saved. Never over something just typed.
+  Future<void> _loadSaved() async {
+    final Map<String, dynamic> data;
+    try {
+      data = (await workerApi.profile()).data;
+    } on ApiException {
       return;
     }
+    if (!mounted) return;
+    final name = data['name']?.toString().trim() ?? '';
+    final state = data['state']?.toString().trim() ?? '';
+    final city = data['city']?.toString().trim() ?? '';
+    final savedGender = data['gender']?.toString().toLowerCase();
+    final savedSkills = data['skills'];
+    final savedLanguages = data['spoken_languages'];
+    setState(() {
+      // "Karigar 0042" is the name the server gives until one is typed.
+      if (nameController.text.isEmpty &&
+          !RegExp(r'^(Karigar|Worker) \d{4}$').hasMatch(name)) {
+        nameController.text = name;
+      }
+      gender ??= [
+        'Male',
+        'Female',
+        'Other',
+      ].where((item) => item.toLowerCase() == savedGender).firstOrNull;
+      if (savedSkills is List && selectedSkills.isEmpty) {
+        selectedSkills.addAll(savedSkills.map((item) => item.toString()));
+      }
+      if (savedLanguages is List && savedLanguages.isNotEmpty) {
+        selectedLanguages
+          ..clear()
+          ..addAll(savedLanguages.map((item) => item.toString()));
+      }
+      education = data['education']?.toString() ?? education;
+      final years = data['experience_years'];
+      if (years != null && experienceController.text.isEmpty) {
+        experienceController.text = '$years';
+      }
+      final wage = data['expected_wage'];
+      if (wage != null && wageController.text.isEmpty) {
+        wageController.text = '$wage';
+      }
+    });
+    if (state.isEmpty || selectedState != null) return;
+    await _loadCities(state);
+    if (!mounted || selectedState != state || selectedCity != null) return;
+    setState(() {
+      if (city.isNotEmpty) {
+        if (!cities.contains(city)) cities = [...cities, city];
+        selectedCity = city;
+      }
+      latitude = (data['latitude'] as num?)?.toDouble();
+      longitude = (data['longitude'] as num?)?.toDouble();
+      travelRadiusKm =
+          (data['travel_radius_km'] as num?)?.toInt() ?? travelRadiusKm;
+    });
+  }
+
+  Future<void> _finish({bool skipKyc = false}) async {
+    if (submitting || !_complete([0, 1, 2, 4])) return;
     setState(() => submitting = true);
     try {
       await workerApi.updateProfile({
-        'name': nameController.text.trim(),
-        if (emailController.text.trim().isNotEmpty)
-          'email': emailController.text.trim(),
-        'gender': gender!.toLowerCase(),
-        'state': selectedState,
-        'city': selectedCity,
-        if (latitude != null) 'latitude': latitude,
-        if (longitude != null) 'longitude': longitude,
-        'travel_radius_km': travelRadiusKm,
+        ..._basics(),
         'spoken_languages': selectedLanguages.toList(),
         'education': education,
         'skills': {...selectedSkills, ?selectedCategory}.toList(),
@@ -500,9 +593,13 @@ class _RegistrationPageState extends State<RegistrationPage> {
         DropdownButtonFormField<String>(
           isExpanded: true,
           menuMaxHeight: 420,
-          key: ValueKey(selectedState),
-          initialValue: selectedState,
-          hint: AppText(loadingStates ? 'Loading states...' : 'Select state'),
+          key: ValueKey((selectedState, states.length)),
+          initialValue: states.contains(selectedState) ? selectedState : null,
+          hint: AppText(
+            loadingStates
+                ? 'Loading states...'
+                : selectedState ?? 'Select state',
+          ),
           items: states
               .map((e) => DropdownMenuItem(value: e, child: AppText(e)))
               .toList(),
