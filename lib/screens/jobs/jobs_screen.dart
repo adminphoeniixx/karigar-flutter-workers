@@ -29,7 +29,7 @@ class _JobsTabState extends State<JobsTab> {
   PaginationModel? pagination;
   String query = '';
   String cat = 'All';
-  String? filterState, filterCity, filterSkill;
+  String? filterState, filterCity, filterSkill, filterWageMin, filterWageMax;
 
   /// Only jobs this close, in km (server `radius`); null for any distance.
   int? radiusKm;
@@ -66,6 +66,8 @@ class _JobsTabState extends State<JobsTab> {
     if (filterState != null) 'state': filterState,
     if (filterCity != null) 'city': filterCity,
     if (filterSkill != null) 'skill': filterSkill,
+    if (filterWageMin != null) 'wage_min': filterWageMin,
+    if (filterWageMax != null) 'wage_max': filterWageMax,
     if (showAll) 'all': 1,
     // Only "near me": a picked state or city searches that place instead.
     if (radiusKm != null && filterState == null && filterCity == null)
@@ -152,6 +154,8 @@ class _JobsTabState extends State<JobsTab> {
         selectedCategory: cat == 'All' ? null : cat,
         selectedSkill: filterSkill,
         selectedRadius: radiusKm,
+        selectedWageMin: filterWageMin,
+        selectedWageMax: filterWageMax,
       ),
     );
     if (mounted) FocusManager.instance.primaryFocus?.unfocus();
@@ -160,6 +164,8 @@ class _JobsTabState extends State<JobsTab> {
       filterState = result['state'];
       filterCity = result['city'];
       filterSkill = result['skill'];
+      filterWageMin = result['wage_min'];
+      filterWageMax = result['wage_max'];
       cat = result['category'] ?? 'All';
       radiusKm = int.tryParse(result['radius'] ?? '');
     });
@@ -198,6 +204,8 @@ class _JobsTabState extends State<JobsTab> {
             'state',
             'city',
             'skill',
+            'wage_min',
+            'wage_max',
           ].any(filters.containsKey) &&
           _lastLoggedSearch != searchKey) {
         _lastLoggedSearch = searchKey;
@@ -209,6 +217,8 @@ class _JobsTabState extends State<JobsTab> {
               'state',
               'city',
               'skill',
+              'wage_min',
+              'wage_max',
             ].any(filters.containsKey),
             resultCount: response.jobs.length,
           ),
@@ -296,7 +306,9 @@ class _JobsTabState extends State<JobsTab> {
                     radiusKm != null ||
                     filterState != null ||
                     filterCity != null ||
-                    filterSkill != null,
+                    filterSkill != null ||
+                    filterWageMin != null ||
+                    filterWageMax != null,
                 smallSize: 8,
                 child: const Icon(LucideIcons.slidersHorizontal),
               ),
@@ -933,9 +945,12 @@ class JobsApiFilterSheet extends StatefulWidget {
     this.selectedCategory,
     this.selectedSkill,
     this.selectedRadius,
+    this.selectedWageMin,
+    this.selectedWageMax,
   });
   final List<String> states, skills, categories;
   final String? selectedState, selectedCity, selectedCategory, selectedSkill;
+  final String? selectedWageMin, selectedWageMax;
   final int? selectedRadius;
   @override
   State<JobsApiFilterSheet> createState() => _JobsApiFilterSheetState();
@@ -946,6 +961,9 @@ class _JobsApiFilterSheetState extends State<JobsApiFilterSheet> {
   int? radius;
   List<String> cities = [];
   bool loading = false;
+  bool wageError = false;
+  late final TextEditingController wageMin;
+  late final TextEditingController wageMax;
 
   @override
   void initState() {
@@ -955,7 +973,16 @@ class _JobsApiFilterSheetState extends State<JobsApiFilterSheet> {
     category = widget.selectedCategory;
     skill = widget.selectedSkill;
     radius = widget.selectedRadius;
+    wageMin = TextEditingController(text: widget.selectedWageMin ?? '');
+    wageMax = TextEditingController(text: widget.selectedWageMax ?? '');
     if (state != null) _loadCities(state!, keepCity: true);
+  }
+
+  @override
+  void dispose() {
+    wageMin.dispose();
+    wageMax.dispose();
+    super.dispose();
   }
 
   Future<void> _loadCities(String value, {bool keepCity = false}) async {
@@ -1046,6 +1073,40 @@ class _JobsApiFilterSheetState extends State<JobsApiFilterSheet> {
             onChanged: (value) => setState(() => skill = value),
           ),
           const SizedBox(height: 14),
+          const FieldLabel('Monthly wage range (₹)'),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: wageMin,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  decoration: InputDecoration(hintText: context.tr('Minimum')),
+                ),
+              ),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 10),
+                child: AppText('to'),
+              ),
+              Expanded(
+                child: TextField(
+                  controller: wageMax,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  decoration: InputDecoration(hintText: context.tr('Maximum')),
+                ),
+              ),
+            ],
+          ),
+          if (wageError)
+            const Padding(
+              padding: EdgeInsets.only(top: 6),
+              child: AppText(
+                'Minimum wage cannot be greater than maximum wage.',
+                style: TextStyle(color: Color(0xFFBE123C), fontSize: 12),
+              ),
+            ),
+          const SizedBox(height: 14),
           const FieldLabel('State'),
           // Searchable like Category and Skill: a state has up to a thousand
           // towns, too many to scroll through in a plain dropdown.
@@ -1084,13 +1145,24 @@ class _JobsApiFilterSheetState extends State<JobsApiFilterSheet> {
               const SizedBox(width: 10),
               Expanded(
                 child: FilledButton(
-                  onPressed: () => Navigator.pop(context, {
-                    'state': state,
-                    'city': city,
-                    'category': category,
-                    'skill': skill,
-                    'radius': radius?.toString(),
-                  }),
+                  onPressed: () {
+                    final min = num.tryParse(wageMin.text.trim());
+                    final max = num.tryParse(wageMax.text.trim());
+                    if (min != null && max != null && min > max) {
+                      // Said under the fields: a snackbar opens behind this sheet.
+                      setState(() => wageError = true);
+                      return;
+                    }
+                    Navigator.pop(context, {
+                      'state': state,
+                      'city': city,
+                      'category': category,
+                      'skill': skill,
+                      'radius': radius?.toString(),
+                      'wage_min': min?.toString(),
+                      'wage_max': max?.toString(),
+                    });
+                  },
                   child: const AppText('Apply'),
                 ),
               ),

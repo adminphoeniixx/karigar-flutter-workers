@@ -6,6 +6,8 @@ part of '../main.dart';
 /// Looked up after the main catalogues (see translateAppText).
 const extraAppTextTranslations = <String, Map<String, String>>{
   'hi': {
+    'Monthly wage range (₹)': 'महीने की सैलरी (₹)', 'Minimum': 'कम से कम', 'Maximum': 'ज़्यादा से ज़्यादा', 'to': 'से',
+    'Minimum wage cannot be greater than maximum wage.': 'कम से कम सैलरी, ज़्यादा से ज़्यादा सैलरी से बड़ी नहीं हो सकती।',
     // QA 14 Dec 2026: update/maintenance screens, KYC, resume, errors.
     "We’ll be back soon": "हम जल्द वापस आएंगे",
     "We are improving Super Karigar. Back soon.": "हम Super Karigar को बेहतर बना रहे हैं। जल्द वापस आएंगे।",
@@ -114,6 +116,8 @@ const extraAppTextTranslations = <String, Map<String, String>>{
     '/piece': '/पीस',
   },
   'hinglish': {
+    'Monthly wage range (₹)': 'Mahine ki salary (₹)', 'Minimum': 'Kam se kam', 'Maximum': 'Zyada se zyada', 'to': 'se',
+    'Minimum wage cannot be greater than maximum wage.': 'Kam se kam salary, zyada se zyada salary se badi nahi ho sakti.',
     // QA 14 Dec 2026: update/maintenance screens, KYC, resume, errors.
     "We’ll be back soon": "Hum jaldi wapas aayenge",
     "We are improving Super Karigar. Back soon.": "Hum Super Karigar ko behtar bana rahe hain. Jaldi wapas aayenge.",
@@ -228,6 +232,8 @@ const extraAppTextTranslations = <String, Map<String, String>>{
     '/piece': '/piece',
   },
   'mr': {
+    'Monthly wage range (₹)': 'महिन्याचा पगार (₹)', 'Minimum': 'किमान', 'Maximum': 'कमाल', 'to': 'ते',
+    'Minimum wage cannot be greater than maximum wage.': 'किमान पगार कमाल पगारापेक्षा जास्त असू शकत नाही.',
     // QA 14 Dec 2026: update/maintenance screens, KYC, resume, errors.
     "We’ll be back soon": "आम्ही लवकरच परत येऊ",
     "We are improving Super Karigar. Back soon.": "आम्ही Super Karigar सुधारत आहोत. लवकरच परत येऊ.",
@@ -346,6 +352,8 @@ const extraAppTextTranslations = <String, Map<String, String>>{
     '/piece': '/नग',
   },
   'ta': {
+    'Monthly wage range (₹)': 'மாத சம்பளம் (₹)', 'Minimum': 'குறைந்தபட்சம்', 'Maximum': 'அதிகபட்சம்', 'to': 'முதல்',
+    'Minimum wage cannot be greater than maximum wage.': 'குறைந்தபட்ச சம்பளம் அதிகபட்சத்தை விட அதிகமாக இருக்க முடியாது.',
     // QA 14 Dec 2026: update/maintenance screens, KYC, resume, errors.
     "We’ll be back soon": "விரைவில் திரும்பி வருவோம்",
     "We are improving Super Karigar. Back soon.": "Super Karigar-ஐ மேம்படுத்துகிறோம். விரைவில் திரும்புவோம்.",
@@ -464,6 +472,8 @@ const extraAppTextTranslations = <String, Map<String, String>>{
     '/piece': '/பீஸ்',
   },
   'te': {
+    'Monthly wage range (₹)': 'నెల జీతం (₹)', 'Minimum': 'కనీసం', 'Maximum': 'గరిష్ఠం', 'to': 'నుండి',
+    'Minimum wage cannot be greater than maximum wage.': 'కనీస జీతం గరిష్ఠ జీతం కంటే ఎక్కువ ఉండకూడదు.',
     // QA 14 Dec 2026: update/maintenance screens, KYC, resume, errors.
     "We’ll be back soon": "త్వరలో తిరిగి వస్తాం",
     "We are improving Super Karigar. Back soon.": "Super Karigar‌ను మెరుగుపరుస్తున్నాం. త్వరలో తిరిగి వస్తాం.",
@@ -582,6 +592,8 @@ const extraAppTextTranslations = <String, Map<String, String>>{
     '/piece': '/పీస్',
   },
   'bn': {
+    'Monthly wage range (₹)': 'মাসিক বেতন (₹)', 'Minimum': 'সর্বনিম্ন', 'Maximum': 'সর্বোচ্চ', 'to': 'থেকে',
+    'Minimum wage cannot be greater than maximum wage.': 'সর্বনিম্ন বেতন সর্বোচ্চ বেতনের চেয়ে বেশি হতে পারে না।',
     // QA 14 Dec 2026: update/maintenance screens, KYC, resume, errors.
     "We’ll be back soon": "আমরা শীঘ্রই ফিরব",
     "We are improving Super Karigar. Back soon.": "আমরা Super Karigar আরও ভালো করছি। শীঘ্রই ফিরব।",
