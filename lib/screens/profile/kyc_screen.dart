@@ -257,46 +257,9 @@ class _KycPageState extends State<KycPage> {
     if (startingDigilocker) return;
     setState(() => startingDigilocker = true);
     try {
-      final start = await api.startDigilocker();
-      final data = start['data'] is Map
-          ? Map<String, dynamic>.from(start['data'])
-          : start;
-      final url = data['authorization_url']?.toString();
-      final reference = data['reference']?.toString();
-      final returnPrefix = data['return_url_prefix']?.toString();
-      if (url == null ||
-          reference == null ||
-          returnPrefix == null ||
-          url.isEmpty ||
-          reference.isEmpty ||
-          returnPrefix.isEmpty) {
-        throw ApiException('DigiLocker could not be started.', statusCode: 0);
-      }
+      final failure = await runDigilocker(context, api);
       if (!mounted) return;
-      final completed = await Navigator.of(context).push<bool>(
-        MaterialPageRoute(
-          builder: (_) => DigiLockerWebViewPage(
-            authorizationUrl: url,
-            returnUrlPrefix: returnPrefix,
-          ),
-        ),
-      );
-      if (!mounted) return;
-      final outcome = await api.digilockerStatus(reference);
-      final status = (outcome['status'] ?? (outcome['data'] as Map?)?['status'])
-          ?.toString();
-      if (status == 'passed') {
-        await _reload();
-      } else {
-        await _showDigilockerFailure(
-          (outcome['message'] ??
-                  (outcome['data'] as Map?)?['message'] ??
-                  (completed == true
-                      ? 'DigiLocker verification was not completed.'
-                      : 'DigiLocker did not share your Aadhaar. Try again and tap "Allow" at the end, or type your Aadhaar number instead.'))
-              .toString(),
-        );
-      }
+      failure == null ? await _reload() : await _showDigilockerFailure(failure);
     } on ApiException catch (error) {
       if (mounted) _message(error.message);
     } finally {
@@ -389,12 +352,11 @@ class _KycPageState extends State<KycPage> {
                   ),
                 ),
               ],
-              // Not for an account already verified (or waiting) through
-              // the typed Aadhaar or an admin: that showed both buttons
-              // under "Verified".
+              // Not for an account already verified through the typed Aadhaar
+              // or an admin. One still waiting can be verified at once.
               if (digilocker?.available == true &&
                   digilocker?.verified != true &&
-                  (existing == null || existing!.status == 'rejected')) ...[
+                  existing?.status != 'verified') ...[
                 const SizedBox(height: 16),
                 PrimaryButton(
                   'Verify with DigiLocker',
@@ -402,10 +364,13 @@ class _KycPageState extends State<KycPage> {
                   onPressed: _verifyWithDigilocker,
                 ),
                 const SizedBox(height: 8),
-                const Center(
+                Center(
                   child: AppText(
-                    'Or enter Aadhaar number instead',
-                    style: TextStyle(color: muted, fontSize: 12),
+                    existing?.status == 'pending'
+                        ? digilockerAtOnce
+                        : 'Or enter Aadhaar number instead',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: muted, fontSize: 12),
                   ),
                 ),
               ],

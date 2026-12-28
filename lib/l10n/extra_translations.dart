@@ -6,6 +6,8 @@ part of '../main.dart';
 /// Looked up after the main catalogues (see translateAppText).
 const extraAppTextTranslations = <String, Map<String, String>>{
   'hi': {
+    "Get verified at once with DigiLocker, without waiting for our team.":
+        "DigiLocker से तुरंत वेरिफ़ाई हो जाइए, हमारी टीम का इंतज़ार नहीं करना पड़ेगा।",
     'Monthly wage range (₹)': 'महीने की सैलरी (₹)', 'Minimum': 'कम से कम', 'Maximum': 'ज़्यादा से ज़्यादा', 'to': 'से',
     'Minimum wage cannot be greater than maximum wage.': 'कम से कम सैलरी, ज़्यादा से ज़्यादा सैलरी से बड़ी नहीं हो सकती।',
     // QA 14 Dec 2026: update/maintenance screens, KYC, resume, errors.
@@ -123,6 +125,8 @@ const extraAppTextTranslations = <String, Map<String, String>>{
     '/piece': '/पीस',
   },
   'hinglish': {
+    "Get verified at once with DigiLocker, without waiting for our team.":
+        "DigiLocker se turant verify ho jaiye, hamari team ka intezaar nahi karna padega.",
     'Monthly wage range (₹)': 'Mahine ki salary (₹)', 'Minimum': 'Kam se kam', 'Maximum': 'Zyada se zyada', 'to': 'se',
     'Minimum wage cannot be greater than maximum wage.': 'Kam se kam salary, zyada se zyada salary se badi nahi ho sakti.',
     // QA 14 Dec 2026: update/maintenance screens, KYC, resume, errors.
@@ -246,6 +250,8 @@ const extraAppTextTranslations = <String, Map<String, String>>{
     '/piece': '/piece',
   },
   'mr': {
+    "Get verified at once with DigiLocker, without waiting for our team.":
+        "DigiLocker ने लगेच पडताळणी करा, आमच्या टीमची वाट पाहावी लागणार नाही.",
     'Monthly wage range (₹)': 'महिन्याचा पगार (₹)', 'Minimum': 'किमान', 'Maximum': 'कमाल', 'to': 'ते',
     'Minimum wage cannot be greater than maximum wage.': 'किमान पगार कमाल पगारापेक्षा जास्त असू शकत नाही.',
     // QA 14 Dec 2026: update/maintenance screens, KYC, resume, errors.
@@ -373,6 +379,8 @@ const extraAppTextTranslations = <String, Map<String, String>>{
     '/piece': '/नग',
   },
   'ta': {
+    "Get verified at once with DigiLocker, without waiting for our team.":
+        "DigiLocker மூலம் உடனே சரிபார்க்கவும், எங்கள் குழுவுக்காகக் காத்திருக்க வேண்டாம்.",
     'Monthly wage range (₹)': 'மாத சம்பளம் (₹)', 'Minimum': 'குறைந்தபட்சம்', 'Maximum': 'அதிகபட்சம்', 'to': 'முதல்',
     'Minimum wage cannot be greater than maximum wage.': 'குறைந்தபட்ச சம்பளம் அதிகபட்சத்தை விட அதிகமாக இருக்க முடியாது.',
     // QA 14 Dec 2026: update/maintenance screens, KYC, resume, errors.
@@ -500,6 +508,8 @@ const extraAppTextTranslations = <String, Map<String, String>>{
     '/piece': '/பீஸ்',
   },
   'te': {
+    "Get verified at once with DigiLocker, without waiting for our team.":
+        "DigiLocker తో వెంటనే ధృవీకరించుకోండి, మా బృందం కోసం వేచి ఉండాల్సిన అవసరం లేదు.",
     'Monthly wage range (₹)': 'నెల జీతం (₹)', 'Minimum': 'కనీసం', 'Maximum': 'గరిష్ఠం', 'to': 'నుండి',
     'Minimum wage cannot be greater than maximum wage.': 'కనీస జీతం గరిష్ఠ జీతం కంటే ఎక్కువ ఉండకూడదు.',
     // QA 14 Dec 2026: update/maintenance screens, KYC, resume, errors.
@@ -627,6 +637,8 @@ const extraAppTextTranslations = <String, Map<String, String>>{
     '/piece': '/పీస్',
   },
   'bn': {
+    "Get verified at once with DigiLocker, without waiting for our team.":
+        "DigiLocker দিয়ে সঙ্গে সঙ্গে যাচাই করুন, আমাদের টিমের জন্য অপেক্ষা করতে হবে না।",
     'Monthly wage range (₹)': 'মাসিক বেতন (₹)', 'Minimum': 'সর্বনিম্ন', 'Maximum': 'সর্বোচ্চ', 'to': 'থেকে',
     'Minimum wage cannot be greater than maximum wage.': 'সর্বনিম্ন বেতন সর্বোচ্চ বেতনের চেয়ে বেশি হতে পারে না।',
     // QA 14 Dec 2026: update/maintenance screens, KYC, resume, errors.

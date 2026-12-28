@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:karigar_app/main.dart';
 import 'package:karigar_app/models/api_models.dart';
+import 'package:karigar_app/services/api_client.dart';
 import 'package:karigar_app/services/worker_api_service.dart';
 
 class ReferenceApi extends WorkerApiService {
@@ -9,6 +10,13 @@ class ReferenceApi extends WorkerApiService {
   final Map<String, dynamic> saved;
   final requestedStates = <String>[];
   final updates = <Map<String, dynamic>>[];
+  int digilockerStarts = 0;
+  @override
+  Future<Map<String, dynamic>> startDigilocker() async {
+    digilockerStarts++;
+    throw ApiException('DigiLocker is closed.', statusCode: 422);
+  }
+
   @override
   Future<WorkerProfileModel> profile() async => WorkerProfileModel(saved);
   @override
@@ -121,6 +129,33 @@ void main() {
     expect(api.updates.last, containsPair('state', 'Rajasthan'));
     expect(api.updates.last, containsPair('city', 'Jaipur'));
     expect(api.updates.last, containsPair('name', 'Ramesh Kumar'));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the last step offers DigiLocker and saves the profile first', (
+    tester,
+  ) async {
+    final api = ReferenceApi({
+      'name': 'Ramesh Kumar',
+      'gender': 'male',
+      'state': 'Rajasthan',
+      'city': 'Jaipur',
+      'skills': ['Mobile Repair'],
+      'spoken_languages': ['Hindi'],
+    });
+    await tester.pumpWidget(MaterialApp(home: RegistrationPage(api: api)));
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 5; i++) {
+      await next(tester);
+    }
+    expect(find.text('Or enter Aadhaar number instead'), findsOneWidget);
+    await tester.tap(find.text('Verify with DigiLocker'));
+    await tester.pumpAndSettle();
+    expect(api.updates.last, containsPair('skills', ['Mobile Repair']));
+    expect(api.digilockerStarts, 1);
+    // It could not be opened: said so, and the form is still there.
+    expect(find.text('DigiLocker is closed.'), findsOneWidget);
+    expect(find.text('Verify with DigiLocker'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

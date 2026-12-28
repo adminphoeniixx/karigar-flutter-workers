@@ -1,5 +1,46 @@
 part of '../../main.dart';
 
+const digilockerAtOnce =
+    'Get verified at once with DigiLocker, without waiting for our team.';
+
+/// Takes the karigar through DigiLocker. Null once the Aadhaar is verified,
+/// otherwise what went wrong, to show them. Throws [ApiException].
+Future<String?> runDigilocker(
+  BuildContext context,
+  WorkerApiService api,
+) async {
+  final start = await api.startDigilocker();
+  final data = start['data'] is Map
+      ? Map<String, dynamic>.from(start['data'])
+      : start;
+  final url = data['authorization_url']?.toString() ?? '';
+  final reference = data['reference']?.toString() ?? '';
+  final returnPrefix = data['return_url_prefix']?.toString() ?? '';
+  if (url.isEmpty || reference.isEmpty || returnPrefix.isEmpty) {
+    throw ApiException('DigiLocker could not be started.', statusCode: 0);
+  }
+  if (!context.mounted) return null;
+  final completed = await Navigator.of(context).push<bool>(
+    MaterialPageRoute(
+      builder: (_) => DigiLockerWebViewPage(
+        authorizationUrl: url,
+        returnUrlPrefix: returnPrefix,
+      ),
+    ),
+  );
+  final outcome = await api.digilockerStatus(reference);
+  final nested = outcome['data'] is Map ? outcome['data'] as Map : const {};
+  if ((outcome['status'] ?? nested['status'])?.toString() == 'passed') {
+    return null;
+  }
+  return (outcome['message'] ??
+          nested['message'] ??
+          (completed == true
+              ? 'DigiLocker verification was not completed.'
+              : 'DigiLocker did not share your Aadhaar. Try again and tap "Allow" at the end, or type your Aadhaar number instead.'))
+      .toString();
+}
+
 /// Keeps the full DigiLocker → API Setu consent journey inside the app.  The
 /// API callback must be allowed to load; only the final return URL completes
 /// the flow and closes this page.

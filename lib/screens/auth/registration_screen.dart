@@ -27,6 +27,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
   final aadhaarController = TextEditingController();
   File? aadhaarDoc;
   bool aadhaarPhotoRequired = false;
+  bool openingDigilocker = false;
   int travelRadiusKm = 15;
   bool submitting = false;
   String education = '10th Pass';
@@ -458,21 +459,41 @@ class _RegistrationPageState extends State<RegistrationPage> {
     });
   }
 
+  Future<void> _saveProfile() => workerApi.updateProfile({
+    ..._basics(),
+    'spoken_languages': selectedLanguages.toList(),
+    'education': education,
+    'skills': {...selectedSkills, ?selectedCategory}.toList(),
+    'experience_years': int.tryParse(experienceController.text) ?? 0,
+    if (num.tryParse(wageController.text) != null)
+      'expected_wage': num.parse(wageController.text),
+    'wage_type': 'monthly',
+    'available': true,
+  });
+
+  /// The Aadhaar straight from DigiLocker: verified at once, no photo and no
+  /// waiting. The profile is saved first, so a try left halfway loses nothing.
+  Future<void> _verifyWithDigilocker() async {
+    if (submitting || openingDigilocker || !_complete([0, 1, 2, 4])) return;
+    setState(() => openingDigilocker = true);
+    try {
+      await _saveProfile();
+      if (!mounted) return;
+      final failure = await runDigilocker(context, workerApi);
+      if (!mounted) return;
+      failure == null ? _done('Aadhaar verified') : _showError(failure);
+    } on ApiException catch (error) {
+      if (mounted) _showError(error.message);
+    } finally {
+      if (mounted) setState(() => openingDigilocker = false);
+    }
+  }
+
   Future<void> _finish({bool skipKyc = false}) async {
     if (submitting || !_complete([0, 1, 2, 4])) return;
     setState(() => submitting = true);
     try {
-      await workerApi.updateProfile({
-        ..._basics(),
-        'spoken_languages': selectedLanguages.toList(),
-        'education': education,
-        'skills': {...selectedSkills, ?selectedCategory}.toList(),
-        'experience_years': int.tryParse(experienceController.text) ?? 0,
-        if (num.tryParse(wageController.text) != null)
-          'expected_wage': num.parse(wageController.text),
-        'wage_type': 'monthly',
-        'available': true,
-      });
+      await _saveProfile();
       final aadhaar = aadhaarController.text.replaceAll(RegExp(r'\D'), '');
       final hasAnyKyc = aadhaar.isNotEmpty || aadhaarDoc != null;
       if (hasAnyKyc && !skipKyc) {
@@ -490,25 +511,27 @@ class _RegistrationPageState extends State<RegistrationPage> {
         }
         await workerApi.submitKyc(aadhaar: aadhaar, aadhaarDoc: aadhaarDoc);
       }
-      unawaited(MetaEventsService.instance.registrationCompleted());
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: AppText(
-            'Profile created successfully. You can submit KYC from your profile.',
-          ),
-        ),
-      );
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(builder: (_) => const MainShell()),
-        (_) => false,
+      _done(
+        'Profile created successfully. You can submit KYC from your profile.',
       );
     } on ApiException catch (error) {
       if (mounted) _showError(error.message);
     } finally {
       if (mounted) setState(() => submitting = false);
     }
+  }
+
+  void _done(String message) {
+    unawaited(MetaEventsService.instance.registrationCompleted());
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: AppText(message)));
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (_) => const MainShell()),
+      (_) => false,
+    );
   }
 
   List<Widget> _stepContent() {
@@ -870,6 +893,22 @@ class _RegistrationPageState extends State<RegistrationPage> {
     }
     if (step == 5) {
       out.addAll([
+        PrimaryButton(
+          'Verify with DigiLocker',
+          isLoading: openingDigilocker,
+          onPressed: _verifyWithDigilocker,
+        ),
+        const SizedBox(height: 8),
+        const AppText(
+          digilockerAtOnce,
+          style: TextStyle(color: muted, fontSize: 12),
+        ),
+        const SizedBox(height: 18),
+        const AppText(
+          'Or enter Aadhaar number instead',
+          style: TextStyle(fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: 10),
         const FieldLabel('Aadhaar number'),
         TextField(
           controller: aadhaarController,
