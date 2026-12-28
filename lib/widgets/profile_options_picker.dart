@@ -5,10 +5,15 @@ Future<List<String>?> showProfileOptionsPicker(
   required String title,
   required List<String> options,
   required List<String> selected,
+  Map<String, List<String>> related = const {},
 }) => showDialog<List<String>>(
   context: context,
-  builder: (_) =>
-      _ProfileOptionsPicker(title: title, options: options, selected: selected),
+  builder: (_) => _ProfileOptionsPicker(
+    title: title,
+    options: options,
+    selected: selected,
+    related: related,
+  ),
 );
 
 class _ProfileOptionsPicker extends StatefulWidget {
@@ -16,8 +21,13 @@ class _ProfileOptionsPicker extends StatefulWidget {
     required this.title,
     required this.options,
     required this.selected,
+    required this.related,
   });
   final String title;
+
+  /// What belongs to an option, shown under it once it is ticked: the skills
+  /// of a kind of work.
+  final Map<String, List<String>> related;
   final List<String> options, selected;
   @override
   State<_ProfileOptionsPicker> createState() => _ProfileOptionsPickerState();
@@ -28,13 +38,19 @@ class _ProfileOptionsPickerState extends State<_ProfileOptionsPicker> {
   String search = '';
   @override
   Widget build(BuildContext context) {
-    final options = widget.options
-        .where(
-          (value) =>
-              value.toLowerCase().contains(search) ||
-              context.tr(value).toLowerCase().contains(search),
-        )
-        .toList();
+    final options =
+        {
+              for (final option in widget.options) ...[
+                option,
+                if (selected.contains(option)) ...?widget.related[option],
+              ],
+            }
+            .where(
+              (value) =>
+                  value.toLowerCase().contains(search) ||
+                  context.tr(value).toLowerCase().contains(search),
+            )
+            .toList();
     return AlertDialog(
       title: AppText(widget.title),
       content: SizedBox(
@@ -53,6 +69,9 @@ class _ProfileOptionsPickerState extends State<_ProfileOptionsPicker> {
                 itemBuilder: (_, index) {
                   final value = options[index];
                   return CheckboxListTile(
+                    contentPadding: EdgeInsets.only(
+                      left: widget.options.contains(value) ? 0 : 24,
+                    ),
                     title: AppText(value),
                     value: selected.contains(value),
                     onChanged: (checked) => setState(() {

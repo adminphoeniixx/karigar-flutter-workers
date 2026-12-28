@@ -6,6 +6,13 @@ part of '../main.dart';
 /// Looked up after the main catalogues (see translateAppText).
 const extraAppTextTranslations = <String, Map<String, String>>{
   'hi': {
+    "Use \"{text}\"": "\"{text}\" इस्तेमाल करें",
+    "Select city first": "पहले शहर चुनें",
+    "Select area": "इलाका चुनें",
+    "Loading areas...": "इलाके लोड हो रहे हैं...",
+    "Areas near you": "आपके पास के इलाके",
+    "Add other skill": "दूसरी स्किल जोड़ें",
+    "Choose your category first: its skills show here.": "पहले अपनी कैटेगरी चुनें: उसकी स्किल यहाँ दिखेंगी।",
     "Get verified at once with DigiLocker, without waiting for our team.":
         "DigiLocker से तुरंत वेरिफ़ाई हो जाइए, हमारी टीम का इंतज़ार नहीं करना पड़ेगा।",
     'Monthly wage range (₹)': 'महीने की सैलरी (₹)', 'Minimum': 'कम से कम', 'Maximum': 'ज़्यादा से ज़्यादा', 'to': 'से',
@@ -125,6 +132,13 @@ const extraAppTextTranslations = <String, Map<String, String>>{
     '/piece': '/पीस',
   },
   'hinglish': {
+    "Use \"{text}\"": "\"{text}\" use karein",
+    "Select city first": "Pehle shehar chunein",
+    "Select area": "Area chunein",
+    "Loading areas...": "Area load ho rahe hain...",
+    "Areas near you": "Aapke paas ke area",
+    "Add other skill": "Dusri skill jodein",
+    "Choose your category first: its skills show here.": "Pehle apni category chunein: uski skills yahan dikhengi.",
     "Get verified at once with DigiLocker, without waiting for our team.":
         "DigiLocker se turant verify ho jaiye, hamari team ka intezaar nahi karna padega.",
     'Monthly wage range (₹)': 'Mahine ki salary (₹)', 'Minimum': 'Kam se kam', 'Maximum': 'Zyada se zyada', 'to': 'se',
@@ -250,6 +264,13 @@ const extraAppTextTranslations = <String, Map<String, String>>{
     '/piece': '/piece',
   },
   'mr': {
+    "Use \"{text}\"": "\"{text}\" वापरा",
+    "Select city first": "आधी शहर निवडा",
+    "Select area": "परिसर निवडा",
+    "Loading areas...": "परिसर लोड होत आहेत...",
+    "Areas near you": "तुमच्या जवळचे परिसर",
+    "Add other skill": "दुसरे कौशल्य जोडा",
+    "Choose your category first: its skills show here.": "आधी तुमची श्रेणी निवडा: तिची कौशल्ये इथे दिसतील.",
     "Get verified at once with DigiLocker, without waiting for our team.":
         "DigiLocker ने लगेच पडताळणी करा, आमच्या टीमची वाट पाहावी लागणार नाही.",
     'Monthly wage range (₹)': 'महिन्याचा पगार (₹)', 'Minimum': 'किमान', 'Maximum': 'कमाल', 'to': 'ते',
@@ -379,6 +400,13 @@ const extraAppTextTranslations = <String, Map<String, String>>{
     '/piece': '/नग',
   },
   'ta': {
+    "Use \"{text}\"": "\"{text}\" பயன்படுத்து",
+    "Select city first": "முதலில் நகரத்தைத் தேர்வுசெய்யவும்",
+    "Select area": "பகுதியைத் தேர்வுசெய்யவும்",
+    "Loading areas...": "பகுதிகள் ஏற்றப்படுகின்றன...",
+    "Areas near you": "உங்களுக்கு அருகிலுள்ள பகுதிகள்",
+    "Add other skill": "வேறு திறனைச் சேர்",
+    "Choose your category first: its skills show here.": "முதலில் உங்கள் வகையைத் தேர்வுசெய்யவும்: அதன் திறன்கள் இங்கே தெரியும்.",
     "Get verified at once with DigiLocker, without waiting for our team.":
         "DigiLocker மூலம் உடனே சரிபார்க்கவும், எங்கள் குழுவுக்காகக் காத்திருக்க வேண்டாம்.",
     'Monthly wage range (₹)': 'மாத சம்பளம் (₹)', 'Minimum': 'குறைந்தபட்சம்', 'Maximum': 'அதிகபட்சம்', 'to': 'முதல்',
@@ -508,6 +536,13 @@ const extraAppTextTranslations = <String, Map<String, String>>{
     '/piece': '/பீஸ்',
   },
   'te': {
+    "Use \"{text}\"": "\"{text}\" ఉపయోగించండి",
+    "Select city first": "ముందుగా నగరాన్ని ఎంచుకోండి",
+    "Select area": "ప్రాంతాన్ని ఎంచుకోండి",
+    "Loading areas...": "ప్రాంతాలు లోడ్ అవుతున్నాయి...",
+    "Areas near you": "మీ దగ్గరి ప్రాంతాలు",
+    "Add other skill": "మరో నైపుణ్యం జోడించండి",
+    "Choose your category first: its skills show here.": "ముందుగా మీ కేటగిరీని ఎంచుకోండి: దాని నైపుణ్యాలు ఇక్కడ కనిపిస్తాయి.",
     "Get verified at once with DigiLocker, without waiting for our team.":
         "DigiLocker తో వెంటనే ధృవీకరించుకోండి, మా బృందం కోసం వేచి ఉండాల్సిన అవసరం లేదు.",
     'Monthly wage range (₹)': 'నెల జీతం (₹)', 'Minimum': 'కనీసం', 'Maximum': 'గరిష్ఠం', 'to': 'నుండి',
@@ -637,6 +672,13 @@ const extraAppTextTranslations = <String, Map<String, String>>{
     '/piece': '/పీస్',
   },
   'bn': {
+    "Use \"{text}\"": "\"{text}\" ব্যবহার করুন",
+    "Select city first": "আগে শহর বেছে নিন",
+    "Select area": "এলাকা বেছে নিন",
+    "Loading areas...": "এলাকা লোড হচ্ছে...",
+    "Areas near you": "আপনার কাছের এলাকা",
+    "Add other skill": "অন্য দক্ষতা যোগ করুন",
+    "Choose your category first: its skills show here.": "আগে আপনার ক্যাটাগরি বেছে নিন: তার দক্ষতা এখানে দেখা যাবে।",
     "Get verified at once with DigiLocker, without waiting for our team.":
         "DigiLocker দিয়ে সঙ্গে সঙ্গে যাচাই করুন, আমাদের টিমের জন্য অপেক্ষা করতে হবে না।",
     'Monthly wage range (₹)': 'মাসিক বেতন (₹)', 'Minimum': 'সর্বনিম্ন', 'Maximum': 'সর্বোচ্চ', 'to': 'থেকে',

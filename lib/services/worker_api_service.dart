@@ -45,6 +45,17 @@ class WorkerApiService {
     }
   }
 
+  /// The areas of one city, each with its map point when known.
+  Future<List<Map<String, dynamic>>> areas(String state, String city) async {
+    final data = _payload(
+      await _api.get(ApiConstants.areas, query: {'state': state, 'city': city}),
+    );
+    return (data['areas'] as List? ?? const [])
+        .whereType<Map>()
+        .map((area) => Map<String, dynamic>.from(area))
+        .toList();
+  }
+
   Future<List<String>> jobCategories() async =>
       ((_payload(await _api.get(ApiConstants.jobCategories)))['job_categories']
                   as List? ??

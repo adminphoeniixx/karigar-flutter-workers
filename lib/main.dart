@@ -61,6 +61,7 @@ part 'screens/profile/resume_builder_screen.dart';
 part 'screens/profile/sessions_screen.dart';
 part 'screens/conversations_screen.dart';
 part 'widgets/common_widgets.dart';
+part 'widgets/searchable_option_sheet.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();

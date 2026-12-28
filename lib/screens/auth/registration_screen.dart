@@ -17,6 +17,12 @@ class _RegistrationPageState extends State<RegistrationPage> {
   bool loadingStates = false;
   bool loadingCities = false;
   bool locating = false;
+  List<Map<String, dynamic>> areas = const [];
+  bool loadingAreas = false;
+  String? area;
+
+  /// Where the pin came from: 'gps' (the phone, or moved by hand) or 'area'.
+  String? locationSource;
   double? latitude;
   double? longitude;
   late final workerApi = widget.api ?? WorkerApiService();
@@ -34,6 +40,10 @@ class _RegistrationPageState extends State<RegistrationPage> {
   final selectedLanguages = <String>{'Hindi'};
   final selectedSkills = <String>{};
   List<String> skills = [];
+  Map<String, List<String>> categorySkills = const {};
+
+  /// Skills typed by the karigar: they stay when the category changes.
+  final typedSkills = <String>{};
   List<String> categories = [];
   List<String> languages = [];
   String? selectedCategory;
@@ -86,6 +96,8 @@ class _RegistrationPageState extends State<RegistrationPage> {
           skills = reference.skills.toSet().toList();
           categories = reference.jobCategories.toSet().toList();
           languages = reference.spokenLanguages.toSet().toList();
+          categorySkills = reference.categorySkills;
+          _adoptSavedCategory();
           aadhaarPhotoRequired = reference.verification.workerPhotoRequired;
         });
       }
@@ -106,6 +118,9 @@ class _RegistrationPageState extends State<RegistrationPage> {
       citiesError = null;
       latitude = null;
       longitude = null;
+      locationSource = null;
+      area = null;
+      areas = const [];
     });
     try {
       final result = await workerApi.cities(state);
@@ -123,44 +138,55 @@ class _RegistrationPageState extends State<RegistrationPage> {
     }
   }
 
-  Future<void> _enterCity() async {
-    final state = selectedState;
-    var enteredCity = '';
-    final city = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: AppText(
-          context.trArgs('City in {state}', {'state': state ?? ''}),
-        ),
-        content: TextField(
-          onChanged: (value) => enteredCity = value,
-          autofocus: true,
-          textCapitalization: TextCapitalization.words,
-          decoration: InputDecoration(labelText: context.tr('City / District')),
-          onSubmitted: (value) {
-            if (value.trim().isNotEmpty) Navigator.pop(context, value.trim());
-          },
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const AppText('Cancel'),
-          ),
-          TextButton(
-            onPressed: () {
-              if (enteredCity.trim().isNotEmpty) {
-                Navigator.pop(context, enteredCity.trim());
-              }
-            },
-            child: const AppText('Save'),
-          ),
-        ],
-      ),
-    );
-    if (!mounted || city == null || selectedState != state) return;
+  /// The picked city's areas. Without them the area can still be typed.
+  Future<void> _loadAreas() async {
+    final state = selectedState, city = selectedCity;
+    if (state == null || city == null) return;
     setState(() {
+      areas = const [];
+      loadingAreas = true;
+    });
+    List<Map<String, dynamic>> result = const [];
+    try {
+      result = await workerApi.areas(state, city);
+    } catch (_) {}
+    if (!mounted || state != selectedState || city != selectedCity) return;
+    setState(() {
+      areas = result;
+      loadingAreas = false;
+    });
+  }
+
+  void _chooseCity(String city) {
+    if (city == selectedCity) return;
+    setState(() {
+      // Another city than before: its area and pin are elsewhere. A first
+      // pick keeps the pin the phone just gave.
+      if (selectedCity != null) {
+        latitude = null;
+        longitude = null;
+        locationSource = null;
+      }
+      area = null;
       if (!cities.contains(city)) cities = [...cities, city];
       selectedCity = city;
+    });
+    _loadAreas();
+  }
+
+  void _chooseArea(String name) {
+    final pin = NearbyAreas(
+      areas,
+      latitude,
+      longitude,
+    ).pinFor(name, fromPhone: locationSource == 'gps');
+    setState(() {
+      area = name;
+      if (pin != null) {
+        latitude = pin.latitude;
+        longitude = pin.longitude;
+        locationSource = 'area';
+      }
     });
   }
 
@@ -225,9 +251,16 @@ class _RegistrationPageState extends State<RegistrationPage> {
         loadingCities = false;
         citiesError = null;
         selectedState = matchingState;
+        locationSource = 'gps';
         cities = allCities;
         selectedCity = matchingCity;
+        final detectedArea = place.subLocality?.trim() ?? '';
+        area = matchingCity == null || detectedArea.isEmpty
+            ? null
+            : detectedArea;
+        areas = const [];
       });
+      _loadAreas();
       if (matchingCity == null) {
         _showError('State detected. Please select the nearest city.');
       }
@@ -297,43 +330,30 @@ class _RegistrationPageState extends State<RegistrationPage> {
       top: false,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-        child: Row(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            if (step == 5) ...[
-              Expanded(
-                child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(50),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
+            PrimaryButton(
+              step == 5 ? 'Finish setup' : 'Continue',
+              isLoading: submitting,
+              onPressed: () => step < 5 ? _next() : _finish(),
+            ),
+            if (step == 5)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: TextButton(
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size.fromHeight(46),
+                    foregroundColor: context.mutedText,
                   ),
                   onPressed: submitting ? null : () => _finish(skipKyc: true),
-                  child: submitting
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const AppText('Skip for now'),
+                  child: const AppText(
+                    'Skip for now',
+                    maxLines: 1,
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
                 ),
               ),
-              const SizedBox(width: 10),
-            ],
-            Expanded(
-              flex: step == 5 ? 2 : 1,
-              child: PrimaryButton(
-                step == 5 ? 'Finish setup' : 'Continue',
-                isLoading: submitting,
-                onPressed: () {
-                  if (step < 5) {
-                    _next();
-                  } else {
-                    _finish();
-                  }
-                },
-              ),
-            ),
           ],
         ),
       ),
@@ -379,6 +399,8 @@ class _RegistrationPageState extends State<RegistrationPage> {
     'city': selectedCity,
     if (latitude != null) 'latitude': latitude,
     if (longitude != null) 'longitude': longitude,
+    'area': ?area,
+    'location_source': ?locationSource,
     'travel_radius_km': travelRadiusKm,
   };
 
@@ -428,6 +450,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
       ].where((item) => item.toLowerCase() == savedGender).firstOrNull;
       if (savedSkills is List && selectedSkills.isEmpty) {
         selectedSkills.addAll(savedSkills.map((item) => item.toString()));
+        _adoptSavedCategory();
       }
       if (savedLanguages is List && savedLanguages.isNotEmpty) {
         selectedLanguages
@@ -452,10 +475,81 @@ class _RegistrationPageState extends State<RegistrationPage> {
         if (!cities.contains(city)) cities = [...cities, city];
         selectedCity = city;
       }
+      final savedArea = data['area']?.toString().trim() ?? '';
+      area = savedArea.isEmpty ? null : savedArea;
       latitude = (data['latitude'] as num?)?.toDouble();
       longitude = (data['longitude'] as num?)?.toDouble();
       travelRadiusKm =
           (data['travel_radius_km'] as num?)?.toInt() ?? travelRadiusKm;
+    });
+    _loadAreas();
+  }
+
+  /// A saved category is kept among the skills: show it as the category.
+  void _adoptSavedCategory() {
+    if (selectedCategory != null) return;
+    selectedCategory = selectedSkills.where(categories.contains).firstOrNull;
+    selectedSkills.remove(selectedCategory);
+  }
+
+  /// The skills to offer: the picked category's, then anything else chosen.
+  /// Every skill only when the server sends none by category.
+  List<String> get _skillChoices => {
+    if (categorySkills.isEmpty) ...skills,
+    ...?categorySkills[selectedCategory],
+    ...typedSkills,
+    ...selectedSkills,
+  }.toList();
+
+  void _chooseCategory(String? category) {
+    if (category == null || category == selectedCategory) return;
+    setState(() {
+      final before = categorySkills[selectedCategory] ?? const [];
+      final now = categorySkills[category] ?? const [];
+      selectedSkills.removeWhere(
+        (skill) =>
+            skill == category ||
+            (before.contains(skill) &&
+                !now.contains(skill) &&
+                !typedSkills.contains(skill)),
+      );
+      selectedCategory = category;
+    });
+  }
+
+  Future<void> _addSkill() async {
+    var typed = '';
+    final skill = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const AppText('Add other skill'),
+        content: TextField(
+          autofocus: true,
+          maxLength: 50,
+          textCapitalization: TextCapitalization.sentences,
+          onChanged: (value) => typed = value,
+          onSubmitted: (value) => Navigator.pop(context, value),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const AppText('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, typed),
+            child: const AppText('Save'),
+          ),
+        ],
+      ),
+    );
+    final name = skill?.trim() ?? '';
+    if (!mounted || name.isEmpty) return;
+    setState(() {
+      final known = _skillChoices
+          .where((item) => item.toLowerCase() == name.toLowerCase())
+          .firstOrNull;
+      if (known == null) typedSkills.add(name);
+      selectedSkills.add(known ?? name);
     });
   }
 
@@ -463,7 +557,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
     ..._basics(),
     'spoken_languages': selectedLanguages.toList(),
     'education': education,
-    'skills': {...selectedSkills, ?selectedCategory}.toList(),
+    'skills': {?selectedCategory, ...selectedSkills}.toList(),
     'experience_years': int.tryParse(experienceController.text) ?? 0,
     if (num.tryParse(wageController.text) != null)
       'expected_wage': num.parse(wageController.text),
@@ -607,6 +701,14 @@ class _RegistrationPageState extends State<RegistrationPage> {
       ]);
     }
     if (step == 1) {
+      // Distances only from the karigar's own spot: "near" the middle of an
+      // area just picked says nothing.
+      final own = locationSource == 'gps';
+      final nearby = NearbyAreas(
+        areas,
+        own ? latitude : null,
+        own ? longitude : null,
+      );
       out.addAll([
         OutlinedButton.icon(
           style: OutlinedButton.styleFrom(
@@ -628,67 +730,87 @@ class _RegistrationPageState extends State<RegistrationPage> {
             child: const AppText('Could not load options. Tap to retry'),
           ),
         const FieldLabel('State'),
-        DropdownButtonFormField<String>(
-          isExpanded: true,
-          menuMaxHeight: 420,
-          key: ValueKey((selectedState, states.length)),
-          initialValue: states.contains(selectedState) ? selectedState : null,
-          hint: AppText(
-            loadingStates
-                ? 'Loading states...'
-                : selectedState ?? 'Select state',
-          ),
-          items: states
-              .map((e) => DropdownMenuItem(value: e, child: AppText(e)))
-              .toList(),
-          onChanged: loadingStates || locating
-              ? null
-              : (value) {
-                  if (value != null) _loadCities(value);
-                },
+        SearchableOptionField(
+          title: 'State',
+          options: states,
+          value: selectedState,
+          hint: loadingStates ? 'Loading states...' : 'Select state',
+          enabled: !loadingStates && !locating,
+          onChanged: (value) {
+            if (value != null && value != selectedState) _loadCities(value);
+          },
         ),
         const SizedBox(height: 14),
         const FieldLabel('City / District'),
-        DropdownButtonFormField<String>(
-          isExpanded: true,
-          menuMaxHeight: 420,
-          key: ValueKey((selectedState, selectedCity)),
-          initialValue: cities.contains(selectedCity) ? selectedCity : null,
-          hint: AppText(
-            selectedState == null
-                ? 'Select state first'
-                : loadingCities
-                ? 'Loading cities...'
-                : selectedCity ?? 'Select city',
-          ),
-          items: cities
-              .map((e) => DropdownMenuItem(value: e, child: AppText(e)))
-              .toList(),
-          onChanged: selectedState == null || loadingCities || locating
-              ? null
-              : (value) => setState(() => selectedCity = value),
+        SearchableOptionField(
+          title: 'City / District',
+          options: cities,
+          value: selectedCity,
+          hint: selectedState == null
+              ? 'Select state first'
+              : loadingCities
+              ? 'Loading cities...'
+              : 'Select city',
+          enabled: selectedState != null && !loadingCities && !locating,
+          allowCustom: true,
+          onChanged: (value) => _chooseCity(value!),
         ),
-        const SizedBox(height: 14),
         if (citiesError != null)
           TextButton(
             onPressed: () => _loadCities(selectedState!),
             child: const AppText('Could not load cities. Tap to retry'),
           ),
-        TextButton(
-          onPressed: selectedState == null || loadingCities || locating
-              ? null
-              : _enterCity,
-          child: const AppText('City not listed? Enter your city'),
+        const SizedBox(height: 14),
+        const FieldLabel('Area / Mohalla'),
+        SearchableOptionField(
+          title: 'Area / Mohalla',
+          options: nearby.names,
+          notes: nearby.notes,
+          value: area,
+          hint: selectedCity == null
+              ? 'Select city first'
+              : loadingAreas
+              ? 'Loading areas...'
+              : 'Select area',
+          enabled: selectedCity != null && !loadingAreas && !locating,
+          allowCustom: true,
+          onChanged: (value) => _chooseArea(value!),
         ),
+        if (nearby.closest.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          const AppText(
+            'Areas near you',
+            style: TextStyle(color: muted, fontSize: 12),
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final name in nearby.closest)
+                ChoiceChip(
+                  label: Text('$name · ${nearby.notes[name]}'),
+                  selected: name == area,
+                  onSelected: (_) => _chooseArea(name),
+                ),
+            ],
+          ),
+        ],
+        const SizedBox(height: 14),
         const FieldLabel('Pin your exact location'),
         MapBox(
           onTap: locating ? null : _useCurrentLocation,
           latitude: latitude,
           longitude: longitude,
-          address: [selectedCity, selectedState].whereType<String>().join(', '),
+          address: [
+            area,
+            selectedCity,
+            selectedState,
+          ].whereType<String>().join(', '),
           onLocationChanged: (position) => setState(() {
             latitude = position.latitude;
             longitude = position.longitude;
+            locationSource = 'gps';
           }),
           label: latitude == null
               ? 'Tap map or use current location'
@@ -815,34 +937,44 @@ class _RegistrationPageState extends State<RegistrationPage> {
             child: const AppText('Reload skills and categories'),
           ),
         const FieldLabel('Main job category'),
-        DropdownButtonFormField<String>(
-          isExpanded: true,
-          menuMaxHeight: 420,
-          initialValue: selectedCategory,
-          hint: const AppText('Select category'),
-          items: categories
-              .map((e) => DropdownMenuItem(value: e, child: AppText(e)))
-              .toList(),
-          onChanged: loadingStates
-              ? null
-              : (value) => setState(() => selectedCategory = value),
+        SearchableOptionField(
+          title: 'Main job category',
+          options: categories,
+          value: selectedCategory,
+          hint: 'Select category',
+          enabled: !loadingStates,
+          onChanged: _chooseCategory,
         ),
         const SizedBox(height: 14),
         const FieldLabel('Your skills'),
+        if (selectedCategory == null && categorySkills.isNotEmpty)
+          const Padding(
+            padding: EdgeInsets.only(bottom: 8),
+            child: AppText(
+              'Choose your category first: its skills show here.',
+              style: TextStyle(color: muted, fontSize: 12),
+            ),
+          ),
         Wrap(
           spacing: 8,
           runSpacing: 8,
-          children: skills
-              .map(
-                (e) => FilterChip(
-                  label: AppText(e),
-                  selected: selectedSkills.contains(e),
-                  onSelected: (v) => setState(
-                    () => v ? selectedSkills.add(e) : selectedSkills.remove(e),
-                  ),
+          children: [
+            for (final skill in _skillChoices)
+              FilterChip(
+                label: AppText(skill),
+                selected: selectedSkills.contains(skill),
+                onSelected: (on) => setState(
+                  () => on
+                      ? selectedSkills.add(skill)
+                      : selectedSkills.remove(skill),
                 ),
-              )
-              .toList(),
+              ),
+            ActionChip(
+              avatar: const Icon(LucideIcons.plus, size: 16),
+              label: const AppText('Add other skill'),
+              onPressed: _addSkill,
+            ),
+          ],
         ),
         const SizedBox(height: 6),
         const AppText(
@@ -851,7 +983,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
         ),
         const SizedBox(height: 18),
         Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Expanded(
               child: Column(

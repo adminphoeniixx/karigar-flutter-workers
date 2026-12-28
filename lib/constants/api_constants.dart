@@ -17,6 +17,7 @@ class ApiConstants {
   static const accountDeletion = '$account/deletion';
   static const reference = '/reference';
   static const cities = '/reference/cities';
+  static const areas = '/reference/areas';
   static const jobCategories = '/reference/job-categories';
   static const workerProfile = '/worker/profile';
   static const avatar = '/worker/profile/avatar';

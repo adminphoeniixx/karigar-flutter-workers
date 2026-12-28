@@ -51,7 +51,11 @@ class ReferenceData {
     required this.wageTypes,
     required this.jobCategories,
     required this.verification,
+    this.categorySkills = const {},
   });
+
+  /// The skills that belong to each job category.
+  final Map<String, List<String>> categorySkills;
   final List<String> states,
       skills,
       spokenLanguages,
@@ -70,6 +74,11 @@ class ReferenceData {
       wageTypes: list('wage_types'),
       jobCategories: list('job_categories'),
       verification: VerificationReference.fromJson(jsonMap(j['verification'])),
+      categorySkills: {
+        for (final entry in jsonMap(j['category_skills']).entries)
+          if (entry.value is List)
+            entry.key: (entry.value as List).map((e) => '$e').toList(),
+      },
     );
   }
 }

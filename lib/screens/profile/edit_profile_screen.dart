@@ -30,6 +30,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
   List<String> skillOptions = [], languageOptions = [];
   String? loadError;
   List<String> skills = [], languages = [], states = [], cities = [];
+  Map<String, List<String>> categorySkills = const {};
+  List<Map<String, dynamic>> areas = const [];
+  bool loadingAreas = false;
   String? education, state, city;
   bool available = true, loading = true, saving = false;
   bool uploadingAvatar = false;
@@ -173,10 +176,22 @@ class _EditProfilePageState extends State<EditProfilePage> {
         languages = (data['spoken_languages'] as List? ?? [])
             .map((e) => e.toString())
             .toList();
+        categorySkills = reference.categorySkills;
+        final ofCategories = {
+          for (final group in categorySkills.values) ...group,
+        };
         skillOptions = ProfileDropdownOptions([
           ...reference.skills,
           ...reference.jobCategories,
-          ...skills,
+          // A category's skills show under it when it is ticked.
+          ...skills.where(
+            (skill) =>
+                !ofCategories.contains(skill) ||
+                !categorySkills.entries.any(
+                  (entry) =>
+                      skills.contains(entry.key) && entry.value.contains(skill),
+                ),
+          ),
         ], null).items;
         languageOptions = ProfileDropdownOptions([
           ...reference.spokenLanguages,
@@ -184,7 +199,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
         ], null).items;
         skills = skills
             .map(
-              (value) => ProfileDropdownOptions(skillOptions, value).selected!,
+              (value) => ProfileDropdownOptions([
+                ...skillOptions,
+                ...ofCategories,
+              ], value).selected!,
             )
             .toSet()
             .toList();
@@ -213,6 +231,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
         city = cityChoices.selected;
         cities = cityChoices.items;
       });
+      unawaited(_loadAreas());
     } on ApiException catch (error) {
       if (mounted) setState(() => loadError = error.message);
     } finally {
@@ -226,6 +245,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
       title: isSkills ? 'Skills' : 'Languages you speak',
       options: isSkills ? skillOptions : languageOptions,
       selected: isSkills ? skills : languages,
+      related: isSkills ? categorySkills : const {},
     );
     if (!mounted || result == null) return;
     setState(() {
@@ -237,6 +257,56 @@ class _EditProfilePageState extends State<EditProfilePage> {
     });
   }
 
+  /// The picked city's areas. Without them the area can still be typed.
+  Future<void> _loadAreas() async {
+    final ofState = state, ofCity = city;
+    if (ofState == null || ofCity == null) return;
+    setState(() {
+      areas = const [];
+      loadingAreas = true;
+    });
+    List<Map<String, dynamic>> result = const [];
+    try {
+      result = await service.areas(ofState, ofCity);
+    } catch (_) {}
+    if (!mounted || ofState != state || ofCity != city) return;
+    setState(() {
+      areas = result;
+      loadingAreas = false;
+    });
+  }
+
+  /// Nearest first only from their own spot, not from the middle of a city.
+  NearbyAreas get nearby {
+    final own = locationSource == 'gps';
+    return NearbyAreas(areas, own ? latitude : null, own ? longitude : null);
+  }
+
+  void _selectCity(String value) {
+    if (value == city) return;
+    setState(() {
+      if (!cities.contains(value)) cities = [...cities, value];
+      city = value;
+      area.clear();
+      latitude = null;
+      longitude = null;
+      locationSource = null;
+    });
+    _loadAreas();
+  }
+
+  void _selectArea(String value) {
+    final pin = nearby.pinFor(value, fromPhone: locationSource == 'gps');
+    setState(() {
+      area.text = value;
+      if (pin != null) {
+        latitude = pin.latitude;
+        longitude = pin.longitude;
+      }
+      if (pin != null || locationSource != 'gps') locationSource = 'area';
+    });
+  }
+
   Future<void> _selectState(String value) async {
     final request = ++cityRequest;
     setState(() {
@@ -244,8 +314,11 @@ class _EditProfilePageState extends State<EditProfilePage> {
       city = null;
       cities = [];
       loadingCities = true;
+      area.clear();
+      areas = const [];
       latitude = null;
       longitude = null;
+      locationSource = null;
     });
     try {
       final result = await service.cities(value);
@@ -440,6 +513,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
         longitude = position.longitude;
         locationSource = 'gps';
       });
+      _loadAreas();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: AppText(
@@ -791,15 +865,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
               ),
               const SizedBox(height: 14),
               const SectionTitle('Location'),
-              const FieldLabel('Area / Mohalla'),
-              TextField(
-                controller: area,
-                onChanged: (_) => locationSource = 'area',
-                decoration: const InputDecoration(
-                  hintText: 'e.g. Sanganer, Vaishali Nagar',
-                ),
-              ),
-              const SizedBox(height: 8),
               const FieldLabel('Full address'),
               TextField(
                 key: const ValueKey('profile-address'),
@@ -817,58 +882,52 @@ class _EditProfilePageState extends State<EditProfilePage> {
               const FieldLabel('State'),
               SizedBox(
                 key: const ValueKey('edit-state'),
-                child: DropdownButtonFormField<String>(
-                  key: ValueKey(state),
-                  isExpanded: true,
-                  menuMaxHeight: 420,
-                  initialValue: state,
-                  hint: const AppText('Select state'),
-                  items: states
-                      .map(
-                        (value) =>
-                            DropdownMenuItem(value: value, child: Text(value)),
-                      )
-                      .toList(),
-                  onChanged: locating
-                      ? null
-                      : (value) {
-                          if (value != null && value != state) {
-                            _selectState(value);
-                          }
-                        },
+                child: SearchableOptionField(
+                  title: 'State',
+                  options: states,
+                  value: state,
+                  hint: 'Select state',
+                  enabled: !locating,
+                  onChanged: (value) {
+                    if (value != null && value != state) _selectState(value);
+                  },
                 ),
               ),
               const SizedBox(height: 12),
               const FieldLabel('City / District'),
               SizedBox(
                 key: const ValueKey('edit-city'),
-                child: DropdownButtonFormField<String>(
-                  key: ValueKey((state, city)),
-                  isExpanded: true,
-                  menuMaxHeight: 420,
-                  initialValue: city,
-                  hint: AppText(
-                    state == null
-                        ? 'Select state first'
-                        : loadingCities
-                        ? 'Loading cities...'
-                        : 'Select city',
-                  ),
-                  items: cities
-                      .map(
-                        (value) =>
-                            DropdownMenuItem(value: value, child: Text(value)),
-                      )
-                      .toList(),
-                  onChanged: state == null || loadingCities || locating
-                      ? null
-                      : (value) {
-                          setState(() {
-                            city = value;
-                            latitude = null;
-                            longitude = null;
-                          });
-                        },
+                child: SearchableOptionField(
+                  title: 'City / District',
+                  options: cities,
+                  value: city,
+                  hint: state == null
+                      ? 'Select state first'
+                      : loadingCities
+                      ? 'Loading cities...'
+                      : 'Select city',
+                  enabled: state != null && !loadingCities && !locating,
+                  allowCustom: true,
+                  onChanged: (value) => _selectCity(value!),
+                ),
+              ),
+              const SizedBox(height: 12),
+              const FieldLabel('Area / Mohalla'),
+              SizedBox(
+                key: const ValueKey('edit-area'),
+                child: SearchableOptionField(
+                  title: 'Area / Mohalla',
+                  options: nearby.names,
+                  notes: nearby.notes,
+                  value: area.text.trim().isEmpty ? null : area.text.trim(),
+                  hint: city == null
+                      ? 'Select city first'
+                      : loadingAreas
+                      ? 'Loading areas...'
+                      : 'Select area',
+                  enabled: city != null && !loadingAreas && !locating,
+                  allowCustom: true,
+                  onChanged: (value) => _selectArea(value!),
                 ),
               ),
               const SizedBox(height: 12),
@@ -878,13 +937,14 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 onTap: locating ? null : _pinCurrentLocation,
                 latitude: latitude,
                 longitude: longitude,
-                address: [address.text, city, state]
+                address: [address.text, area.text, city, state]
                     .whereType<String>()
                     .where((value) => value.trim().isNotEmpty)
                     .join(', '),
                 onLocationChanged: (position) => setState(() {
                   latitude = position.latitude;
                   longitude = position.longitude;
+                  locationSource = 'gps';
                 }),
                 label: locating
                     ? 'Detecting location...'

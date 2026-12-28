@@ -6,11 +6,18 @@ import 'package:karigar_app/services/api_client.dart';
 import 'package:karigar_app/services/worker_api_service.dart';
 
 class ReferenceApi extends WorkerApiService {
-  ReferenceApi([this.saved = const {}]);
+  ReferenceApi([this.saved = const {}, this.bySkill = false]);
+  final bool bySkill;
   final Map<String, dynamic> saved;
   final requestedStates = <String>[];
   final updates = <Map<String, dynamic>>[];
   int digilockerStarts = 0;
+  @override
+  Future<List<Map<String, dynamic>>> areas(String state, String city) async => [
+    {'name': 'Amer', 'latitude': 26.99, 'longitude': 75.85},
+    {'name': 'Musa Nagar', 'latitude': null, 'longitude': null},
+    {'name': 'Sanganer', 'latitude': '26.82', 'longitude': '75.79'},
+  ];
   @override
   Future<Map<String, dynamic>> startDigilocker() async {
     digilockerStarts++;
@@ -29,7 +36,14 @@ class ReferenceApi extends WorkerApiService {
   Future<ReferenceData> reference() async => ReferenceData.fromJson({
     'states': ['Rajasthan', 'Gujarat'],
     'skills': ['Solar Panel Installation', 'Mobile Repair'],
-    'job_categories': ['Handmade Jewellery'],
+    'job_categories': ['Handmade Jewellery', 'Tailoring', 'AC Repair'],
+    'category_skills': bySkill
+        ? {
+            'Handmade Jewellery': ['Beadwork', 'Kundan work'],
+            'Tailoring': ['Cutting', 'Stitching'],
+            'AC Repair': <String>[],
+          }
+        : null,
     'spoken_languages': ['Hindi', 'Gujarati'],
   });
   @override
@@ -156,6 +170,122 @@ void main() {
     // It could not be opened: said so, and the form is still there.
     expect(find.text('DigiLocker is closed.'), findsOneWidget);
     expect(find.text('Verify with DigiLocker'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('state, city and area are found by typing', (tester) async {
+    final api = ReferenceApi({'name': 'Ramesh Kumar', 'gender': 'male'});
+    await tester.pumpWidget(MaterialApp(home: RegistrationPage(api: api)));
+    await tester.pumpAndSettle();
+    await next(tester);
+    // Each opens only after the one above it.
+    await tester.tap(find.text('Select city first'));
+    await tester.pumpAndSettle();
+    expect(find.text('Search'), findsNothing);
+    await tester.tap(find.text('Select state'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'raj');
+    await tester.pumpAndSettle();
+    expect(find.text('Gujarat'), findsNothing);
+    await tester.tap(find.text('Rajasthan'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Select city'));
+    await tester.pumpAndSettle();
+    // A town missing from the list can be used as typed.
+    await tester.enterText(find.byType(TextField), 'Bassi');
+    await tester.pumpAndSettle();
+    expect(find.text('Use "Bassi"'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'jai');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Jaipur'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Select area'));
+    await tester.pumpAndSettle();
+    // Another spelling still finds it.
+    await tester.enterText(find.byType(TextField), 'Moosanagar');
+    await tester.pumpAndSettle();
+    expect(find.text('Musa Nagar'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'sang');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sanganer'));
+    await tester.pumpAndSettle();
+    // No position of their own yet: nothing is called near.
+    expect(find.text('Areas near you'), findsNothing);
+    await next(tester);
+    expect(api.updates.last, containsPair('area', 'Sanganer'));
+    expect(api.updates.last, containsPair('latitude', 26.82));
+    expect(api.updates.last, containsPair('location_source', 'area'));
+    expect(tester.takeException(), isNull);
+  });
+
+  test('areas near a position come first, and a phone pin stays put', () {
+    final areas = [
+      {'name': 'Amer', 'latitude': 26.99, 'longitude': 75.85},
+      {'name': 'Musa Nagar', 'latitude': null, 'longitude': null},
+      {'name': 'Sanganer', 'latitude': '26.82', 'longitude': '75.79'},
+    ];
+    final near = NearbyAreas(areas, 26.821, 75.791);
+    expect(near.names, ['Sanganer', 'Amer', 'Musa Nagar']);
+    expect(near.closest, ['Sanganer']);
+    expect(near.notes['Sanganer'], '0.1 km');
+    expect(near.pinFor('Sanganer', fromPhone: true), isNull);
+    expect(near.pinFor('Amer', fromPhone: true)?.latitude, 26.99);
+    expect(near.pinFor('Sanganer', fromPhone: false)?.latitude, 26.82);
+    expect(near.pinFor('Typed Mohalla', fromPhone: true), isNull);
+    final far = NearbyAreas(areas, null, null);
+    expect(far.names, ['Amer', 'Musa Nagar', 'Sanganer']);
+    expect(far.closest, isEmpty);
+  });
+
+  testWidgets('skills follow the category, typed ones stay', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final api = ReferenceApi({
+      'name': 'Ramesh Kumar',
+      'gender': 'male',
+      'state': 'Rajasthan',
+      'city': 'Jaipur',
+      'skills': ['Tailoring', 'Cutting'],
+    }, true);
+    await tester.pumpWidget(MaterialApp(home: RegistrationPage(api: api)));
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 4; i++) {
+      await next(tester);
+    }
+    // The saved category is the category, not one of the skills.
+    expect(find.text('Tailoring'), findsOneWidget);
+    expect(find.text('Stitching'), findsOneWidget);
+    expect(find.text('Beadwork'), findsNothing);
+    expect(find.text('Mobile Repair'), findsNothing);
+    await tester.tap(find.text('Add other skill'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'Zip fitting');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tailoring'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Handmade Jewellery'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cutting'), findsNothing);
+    expect(find.text('Zip fitting'), findsOneWidget);
+    await tester.tap(find.text('Beadwork'));
+    await tester.pumpAndSettle();
+    await next(tester);
+    // One line, under the main button.
+    final skip = tester.getRect(find.text('Skip for now'));
+    expect(skip.height, lessThan(30));
+    expect(
+      skip.top,
+      greaterThan(tester.getRect(find.text('Finish setup')).bottom),
+    );
+    await tester.tap(find.text('Verify with DigiLocker'));
+    await tester.pumpAndSettle();
+    expect(api.updates.last['skills'], [
+      'Handmade Jewellery',
+      'Zip fitting',
+      'Beadwork',
+    ]);
     expect(tester.takeException(), isNull);
   });
 
