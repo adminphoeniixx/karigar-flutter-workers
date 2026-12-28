@@ -159,8 +159,11 @@ class WorkerProfileModel {
   /// The karigar's own name; empty until they have typed one.
   String get ownName => isStandInName(name) ? '' : name.trim();
 
-  /// Sign-up was left before the name, the location or the work was saved.
-  bool get signUpUnfinished {
+  /// Sign-up was left before its end; the KYC is its last step.
+  bool get signUpUnfinished => detailsUnfinished || data['kyc_needed'] == true;
+
+  /// The name, the location or the work was never saved.
+  bool get detailsUnfinished {
     bool blank(String key) => (data[key]?.toString().trim() ?? '').isEmpty;
     final skills = data['skills'];
     return isStandInName(name) ||

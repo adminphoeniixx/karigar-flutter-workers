@@ -195,6 +195,13 @@ void main() {
     await tester.enterText(find.byType(TextField), 'Bassi');
     await tester.pumpAndSettle();
     expect(find.text('Use "Bassi"'), findsOneWidget);
+    // Listed towns come before the typed text.
+    await tester.enterText(find.byType(TextField), 'jaip');
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(find.text('Use "jaip"')).dy,
+      greaterThan(tester.getTopLeft(find.text('Jaipur')).dy),
+    );
     await tester.enterText(find.byType(TextField), 'jai');
     await tester.pumpAndSettle();
     await tester.tap(find.text('Jaipur'));
@@ -272,13 +279,24 @@ void main() {
     await tester.tap(find.text('Beadwork'));
     await tester.pumpAndSettle();
     await next(tester);
-    // One line, under the main button.
-    final skip = tester.getRect(find.text('Skip for now'));
-    expect(skip.height, lessThan(30));
+    // No way around the KYC: DigiLocker, or the number and its photo.
+    expect(find.text('Skip for now'), findsNothing);
+    expect(find.text('Optional'), findsNothing);
+    final saves = api.updates.length;
+    await tester.tap(find.text('Finish setup'));
+    await tester.pumpAndSettle();
     expect(
-      skip.top,
-      greaterThan(tester.getRect(find.text('Finish setup')).bottom),
+      find.text(
+        'Enter your 12-digit Aadhaar number, or verify with DigiLocker.',
+      ),
+      findsOneWidget,
     );
+    await tester.enterText(find.byType(TextField).last, '234123412346');
+    await tester.tap(find.text('Finish setup'));
+    await tester.pumpAndSettle();
+    expect(find.text('Upload a photo of your Aadhaar card.'), findsOneWidget);
+    expect(api.updates.length, saves);
+    expect(find.byType(RegistrationPage), findsOneWidget);
     await tester.tap(find.text('Verify with DigiLocker'));
     await tester.pumpAndSettle();
     expect(api.updates.last['skills'], [
@@ -289,6 +307,28 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('only the KYC left: sign-up opens on it', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: RegistrationPage(
+          api: ReferenceApi({
+            'name': 'Ramesh Kumar',
+            'gender': 'male',
+            'state': 'Rajasthan',
+            'city': 'Jaipur',
+            'skills': ['Tailoring'],
+            'spoken_languages': ['Hindi'],
+            'kyc_needed': true,
+          }),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('6/6'), findsOneWidget);
+    expect(find.text('Verify with DigiLocker'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   test('sign-up is unfinished without a name, a state, a city or skills', () {
     final done = {
       'state': 'Rajasthan',
@@ -296,6 +336,15 @@ void main() {
       'skills': ['Tailor'],
     };
     expect(WorkerProfileModel(done).signUpUnfinished, isFalse);
+    // The KYC is the last step.
+    expect(
+      WorkerProfileModel({...done, 'kyc_needed': true}).signUpUnfinished,
+      isTrue,
+    );
+    expect(
+      WorkerProfileModel({...done, 'kyc_needed': false}).signUpUnfinished,
+      isFalse,
+    );
     expect(
       WorkerProfileModel({...done, 'name': 'Karigar 8379'}).signUpUnfinished,
       isTrue,

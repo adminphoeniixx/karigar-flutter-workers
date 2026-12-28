@@ -587,6 +587,11 @@ class KarigarApp extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: brand, width: 1.5),
         ),
+        // Fainter than a field that can be used, not darker.
+        disabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: border.withValues(alpha: .6)),
+        ),
       ),
       cardTheme: CardThemeData(
         color: surface,

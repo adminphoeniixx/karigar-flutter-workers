@@ -32,7 +32,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
   final wageController = TextEditingController();
   final aadhaarController = TextEditingController();
   File? aadhaarDoc;
-  bool aadhaarPhotoRequired = false;
+  bool kycNeeded = true;
   bool openingDigilocker = false;
   int travelRadiusKm = 15;
   bool submitting = false;
@@ -98,7 +98,6 @@ class _RegistrationPageState extends State<RegistrationPage> {
           languages = reference.spokenLanguages.toSet().toList();
           categorySkills = reference.categorySkills;
           _adoptSavedCategory();
-          aadhaarPhotoRequired = reference.verification.workerPhotoRequired;
         });
       }
     } on ApiException catch (error) {
@@ -338,22 +337,6 @@ class _RegistrationPageState extends State<RegistrationPage> {
               isLoading: submitting,
               onPressed: () => step < 5 ? _next() : _finish(),
             ),
-            if (step == 5)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: TextButton(
-                  style: TextButton.styleFrom(
-                    minimumSize: const Size.fromHeight(46),
-                    foregroundColor: context.mutedText,
-                  ),
-                  onPressed: submitting ? null : () => _finish(skipKyc: true),
-                  child: const AppText(
-                    'Skip for now',
-                    maxLines: 1,
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ),
           ],
         ),
       ),
@@ -456,6 +439,16 @@ class _RegistrationPageState extends State<RegistrationPage> {
         selectedLanguages
           ..clear()
           ..addAll(savedLanguages.map((item) => item.toString()));
+      }
+      kycNeeded = data['kyc_needed'] != false;
+      // Everything but the KYC was saved before: straight to it.
+      if (step == 0 &&
+          data['kyc_needed'] == true &&
+          !WorkerProfileModel(data).detailsUnfinished &&
+          gender != null &&
+          savedLanguages is List &&
+          savedLanguages.isNotEmpty) {
+        step = 5;
       }
       education = data['education']?.toString() ?? education;
       final years = data['experience_years'];
@@ -583,31 +576,33 @@ class _RegistrationPageState extends State<RegistrationPage> {
     }
   }
 
-  Future<void> _finish({bool skipKyc = false}) async {
+  /// The Aadhaar number and its photo end the sign-up, for who does not use
+  /// DigiLocker. Only the server lets anyone through without them (KYC off).
+  Future<void> _finish() async {
     if (submitting || !_complete([0, 1, 2, 4])) return;
+    final aadhaar = aadhaarController.text.replaceAll(RegExp(r'\D'), '');
+    final sendKyc = kycNeeded || aadhaar.isNotEmpty || aadhaarDoc != null;
+    if (sendKyc && aadhaar.length != 12) {
+      _showError(
+        'Enter your 12-digit Aadhaar number, or verify with DigiLocker.',
+      );
+      return;
+    }
+    if (sendKyc && aadhaarDoc == null) {
+      _showError('Upload a photo of your Aadhaar card.');
+      return;
+    }
     setState(() => submitting = true);
     try {
       await _saveProfile();
-      final aadhaar = aadhaarController.text.replaceAll(RegExp(r'\D'), '');
-      final hasAnyKyc = aadhaar.isNotEmpty || aadhaarDoc != null;
-      if (hasAnyKyc && !skipKyc) {
-        if (aadhaar.length != 12) {
-          throw ApiException(
-            'Enter a valid 12-digit Aadhaar number or use Skip for now.',
-            statusCode: 422,
-          );
-        }
-        if (aadhaarPhotoRequired && aadhaarDoc == null) {
-          throw ApiException(
-            'Upload a photo of your Aadhaar card.',
-            statusCode: 422,
-          );
-        }
+      if (sendKyc) {
         await workerApi.submitKyc(aadhaar: aadhaar, aadhaarDoc: aadhaarDoc);
       }
       if (!mounted) return;
       _done(
-        'Profile created successfully. You can submit KYC from your profile.',
+        sendKyc
+            ? 'Profile created. Your Aadhaar is under review.'
+            : 'Profile created successfully. You can submit KYC from your profile.',
       );
     } on ApiException catch (error) {
       if (mounted) _showError(error.message);
@@ -643,7 +638,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
       'Employers prefer karigars who speak their language. Choose all that apply.',
       'Some jobs need a minimum education. This helps us match you.',
       'Pick your main category and add your skills — jobs are matched to these.',
-      'Add Aadhaar to get a Verified badge — verified karigars get 2x more responses. You can skip and do this later.',
+      'Verify with DigiLocker, or enter your Aadhaar number and upload its photo. Jobs open right after this.',
     ];
     final out = <Widget>[
       Row(
@@ -658,7 +653,6 @@ class _RegistrationPageState extends State<RegistrationPage> {
               ),
             ),
           ),
-          if (step == 5) const StatusPill('Optional', Color(0xFFF0F1F4), muted),
         ],
       ),
       const SizedBox(height: 6),
@@ -1051,11 +1045,10 @@ class _RegistrationPageState extends State<RegistrationPage> {
           ],
           decoration: InputDecoration(hintText: context.tr('1234 5678 9012')),
         ),
+        const SizedBox(height: 12),
         UploadTile(
           aadhaarDoc == null
-              ? aadhaarPhotoRequired
-                    ? 'Upload Aadhaar photo\nJPG / PNG · max 4MB'
-                    : 'Upload Aadhaar photo (optional)\nJPG / PNG · max 4MB'
+              ? 'Upload Aadhaar photo\nJPG / PNG · max 4MB'
               : aadhaarDoc!.path.split(Platform.pathSeparator).last,
           LucideIcons.upload,
           dashed: true,

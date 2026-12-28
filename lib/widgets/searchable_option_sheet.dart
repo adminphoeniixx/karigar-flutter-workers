@@ -80,6 +80,15 @@ class _SearchableOptionSheetState extends State<_SearchableOptionSheet> {
         widget.allowCustom &&
         text.isNotEmpty &&
         !widget.options.any((option) => option.toLowerCase() == typed);
+    Widget useTyped() => ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+      leading: const Icon(LucideIcons.plus, color: brand),
+      title: Text(
+        context.trArgs('Use "{text}"', {'text': text}),
+        style: const TextStyle(color: brand, fontWeight: FontWeight.w700),
+      ),
+      onTap: () => Navigator.pop(context, text),
+    );
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SizedBox(
@@ -110,7 +119,8 @@ class _SearchableOptionSheetState extends State<_SearchableOptionSheet> {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
               child: TextField(
-                autofocus: true,
+                // A short list is read, not searched: no keyboard over it.
+                autofocus: widget.options.length > 20,
                 textCapitalization: TextCapitalization.words,
                 onChanged: (value) => setState(() => query = value),
                 decoration: InputDecoration(
@@ -119,29 +129,14 @@ class _SearchableOptionSheetState extends State<_SearchableOptionSheet> {
                 ),
               ),
             ),
-            if (offerTyped)
-              ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-                leading: const Icon(LucideIcons.plus, color: brand),
-                title: Text(
-                  context.trArgs('Use "{text}"', {'text': text}),
-                  style: const TextStyle(
-                    color: brand,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                onTap: () => Navigator.pop(context, text),
-              ),
             Expanded(
-              child: visible.isEmpty
-                  ? Center(
-                      child: offerTyped
-                          ? null
-                          : const AppText('No matching options'),
-                    )
+              child: visible.isEmpty && !offerTyped
+                  ? const Center(child: AppText('No matching options'))
                   : ListView.builder(
-                      itemCount: visible.length,
+                      itemCount: visible.length + (offerTyped ? 1 : 0),
                       itemBuilder: (_, index) {
+                        // After the matches, so a listed name is picked first.
+                        if (index == visible.length) return useTyped();
                         final option = visible[index];
                         final chosen = option == widget.selected;
                         final note = widget.notes[option];
