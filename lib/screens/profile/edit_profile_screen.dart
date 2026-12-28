@@ -132,7 +132,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
         address.text = _loadedAddress(data);
         area.text = data['area']?.toString() ?? '';
         locationSource = data['location_source']?.toString();
-        name.text = data['name']?.toString() ?? '';
+        name.text = worker.ownName;
         email.text = data['email']?.toString() ?? '';
         phone.text = data['phone']?.toString() ?? '';
         experience.text = data['experience_years']?.toString() ?? '';
@@ -264,6 +264,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
   Future<void> _save() async {
     if (saving || loadingCities || loading || loadError != null) return;
     final missing = [
+      if (name.text.trim().isEmpty) 'name',
       if (state == null) 'State',
       if (city == null) 'City / District',
     ];

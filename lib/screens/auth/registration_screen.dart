@@ -365,11 +365,15 @@ class _RegistrationPageState extends State<RegistrationPage> {
     return false;
   }
 
-  Map<String, dynamic> _basics() => {
+  Map<String, dynamic> _person() => {
     'name': nameController.text.trim(),
     if (emailController.text.trim().isNotEmpty)
       'email': emailController.text.trim(),
     'gender': gender!.toLowerCase(),
+  };
+
+  Map<String, dynamic> _basics() => {
+    ..._person(),
     'state': selectedState,
     'city': selectedCity,
     if (latitude != null) 'latitude': latitude,
@@ -377,14 +381,14 @@ class _RegistrationPageState extends State<RegistrationPage> {
     'travel_radius_km': travelRadiusKm,
   };
 
-  /// On to the next step. The location is saved right here, so it is known
-  /// even when the rest of the form is never finished.
+  /// On to the next step. The name and the location are saved right here, so
+  /// they are known even when the rest of the form is never finished.
   Future<void> _next() async {
     if (submitting || !_complete([step])) return;
-    if (step == 1) {
+    if (step <= 1) {
       setState(() => submitting = true);
       try {
-        await workerApi.updateProfile(_basics());
+        await workerApi.updateProfile(step == 0 ? _person() : _basics());
       } on ApiException catch (error) {
         if (mounted) _showError(error.message);
         return;
@@ -412,9 +416,8 @@ class _RegistrationPageState extends State<RegistrationPage> {
     final savedSkills = data['skills'];
     final savedLanguages = data['spoken_languages'];
     setState(() {
-      // "Karigar 0042" is the name the server gives until one is typed.
       if (nameController.text.isEmpty &&
-          !RegExp(r'^(Karigar|Worker) \d{4}$').hasMatch(name)) {
+          !WorkerProfileModel.isStandInName(name)) {
         nameController.text = name;
       }
       gender ??= [

@@ -143,11 +143,22 @@ class WorkerProfileModel {
   int get completion => (data['completion'] as num?)?.toInt() ?? 0;
   bool get available => data['available'] == true;
 
-  /// Sign-up was left before the location or the work was saved.
+  /// "Karigar 0042" is the name the server gives until the karigar types one.
+  static bool isStandInName(String name) =>
+      RegExp(r'^(Karigar|Worker) \d{4}$').hasMatch(name.trim());
+
+  /// The karigar's own name; empty until they have typed one.
+  String get ownName => isStandInName(name) ? '' : name.trim();
+
+  /// Sign-up was left before the name, the location or the work was saved.
   bool get signUpUnfinished {
     bool blank(String key) => (data[key]?.toString().trim() ?? '').isEmpty;
     final skills = data['skills'];
-    return blank('state') || blank('city') || skills is! List || skills.isEmpty;
+    return isStandInName(name) ||
+        blank('state') ||
+        blank('city') ||
+        skills is! List ||
+        skills.isEmpty;
   }
 
   String get fullAddress {

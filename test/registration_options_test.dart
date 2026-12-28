@@ -106,7 +106,8 @@ void main() {
     await next(tester);
     await next(tester);
     expect(find.text('Where do you want to work?'), findsOneWidget);
-    expect(api.updates, isEmpty);
+    // The name is saved before the place is asked.
+    expect(api.updates.single, {'name': 'Ramesh Kumar', 'gender': 'male'});
     await tester.tap(find.text('Select state'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Rajasthan').last);
@@ -117,19 +118,23 @@ void main() {
     await tester.pumpAndSettle();
     await next(tester);
     expect(find.text('Which languages do you speak?'), findsOneWidget);
-    expect(api.updates.single, containsPair('state', 'Rajasthan'));
-    expect(api.updates.single, containsPair('city', 'Jaipur'));
-    expect(api.updates.single, containsPair('name', 'Ramesh Kumar'));
+    expect(api.updates.last, containsPair('state', 'Rajasthan'));
+    expect(api.updates.last, containsPair('city', 'Jaipur'));
+    expect(api.updates.last, containsPair('name', 'Ramesh Kumar'));
     expect(tester.takeException(), isNull);
   });
 
-  test('sign-up is unfinished without a state, a city or skills', () {
+  test('sign-up is unfinished without a name, a state, a city or skills', () {
     final done = {
       'state': 'Rajasthan',
       'city': 'Jaipur',
       'skills': ['Tailor'],
     };
     expect(WorkerProfileModel(done).signUpUnfinished, isFalse);
+    expect(
+      WorkerProfileModel({...done, 'name': 'Karigar 8379'}).signUpUnfinished,
+      isTrue,
+    );
     expect(
       WorkerProfileModel({...done, 'city': null}).signUpUnfinished,
       isTrue,
