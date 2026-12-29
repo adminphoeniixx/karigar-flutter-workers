@@ -6,6 +6,11 @@ part of '../main.dart';
 /// Looked up after the main catalogues (see translateAppText).
 const extraAppTextTranslations = <String, Map<String, String>>{
   'hi': {
+    "Enter your email address.": "अपना ईमेल पता लिखें।",
+    "Enter the salary you expect.": "आप कितनी सैलरी चाहते हैं, लिखें।",
+    "Choose at least one skill of your work.": "अपने काम का कम से कम एक हुनर चुनें।",
+    "Enter your experience in years. Enter 0 if you are new.": "अपना अनुभव साल में लिखें। नए हैं तो 0 लिखें।",
+    "New to this work? Enter 0.": "काम में नए हैं? 0 लिखें।",
     "Use \"{text}\"": "\"{text}\" इस्तेमाल करें",
     "Select city first": "पहले शहर चुनें",
     "Select area": "इलाका चुनें",
@@ -134,6 +139,11 @@ const extraAppTextTranslations = <String, Map<String, String>>{
     '/piece': '/पीस',
   },
   'hinglish': {
+    "Enter your email address.": "Apna email address likhein.",
+    "Enter the salary you expect.": "Aap kitni salary chahte hain, likhein.",
+    "Choose at least one skill of your work.": "Apne kaam ki kam se kam ek skill chunein.",
+    "Enter your experience in years. Enter 0 if you are new.": "Apna experience saal me likhein. Naye hain to 0 likhein.",
+    "New to this work? Enter 0.": "Kaam me naye hain? 0 likhein.",
     "Use \"{text}\"": "\"{text}\" use karein",
     "Select city first": "Pehle shehar chunein",
     "Select area": "Area chunein",
@@ -268,6 +278,11 @@ const extraAppTextTranslations = <String, Map<String, String>>{
     '/piece': '/piece',
   },
   'mr': {
+    "Enter your email address.": "तुमचा ईमेल पत्ता लिहा.",
+    "Enter the salary you expect.": "तुम्हाला किती पगार हवा आहे ते लिहा.",
+    "Choose at least one skill of your work.": "तुमच्या कामाचे किमान एक कौशल्य निवडा.",
+    "Enter your experience in years. Enter 0 if you are new.": "तुमचा अनुभव वर्षांमध्ये लिहा. नवीन असाल तर 0 लिहा.",
+    "New to this work? Enter 0.": "या कामात नवीन आहात? 0 लिहा.",
     "Use \"{text}\"": "\"{text}\" वापरा",
     "Select city first": "आधी शहर निवडा",
     "Select area": "परिसर निवडा",
@@ -406,6 +421,11 @@ const extraAppTextTranslations = <String, Map<String, String>>{
     '/piece': '/नग',
   },
   'ta': {
+    "Enter your email address.": "உங்கள் மின்னஞ்சல் முகவரியை உள்ளிடவும்.",
+    "Enter the salary you expect.": "நீங்கள் எதிர்பார்க்கும் சம்பளத்தை உள்ளிடவும்.",
+    "Choose at least one skill of your work.": "உங்கள் வேலையின் குறைந்தது ஒரு திறனைத் தேர்வுசெய்யவும்.",
+    "Enter your experience in years. Enter 0 if you are new.": "உங்கள் அனுபவத்தை ஆண்டுகளில் உள்ளிடவும். புதியவர் என்றால் 0 உள்ளிடவும்.",
+    "New to this work? Enter 0.": "இந்த வேலைக்குப் புதியவரா? 0 உள்ளிடவும்.",
     "Use \"{text}\"": "\"{text}\" பயன்படுத்து",
     "Select city first": "முதலில் நகரத்தைத் தேர்வுசெய்யவும்",
     "Select area": "பகுதியைத் தேர்வுசெய்யவும்",
@@ -544,6 +564,11 @@ const extraAppTextTranslations = <String, Map<String, String>>{
     '/piece': '/பீஸ்',
   },
   'te': {
+    "Enter your email address.": "మీ ఇమెయిల్ చిరునామాను నమోదు చేయండి.",
+    "Enter the salary you expect.": "మీరు ఆశించే జీతాన్ని నమోదు చేయండి.",
+    "Choose at least one skill of your work.": "మీ పనికి సంబంధించిన కనీసం ఒక నైపుణ్యాన్ని ఎంచుకోండి.",
+    "Enter your experience in years. Enter 0 if you are new.": "మీ అనుభవాన్ని సంవత్సరాలలో నమోదు చేయండి. కొత్తవారైతే 0 నమోదు చేయండి.",
+    "New to this work? Enter 0.": "ఈ పనికి కొత్తవారా? 0 నమోదు చేయండి.",
     "Use \"{text}\"": "\"{text}\" ఉపయోగించండి",
     "Select city first": "ముందుగా నగరాన్ని ఎంచుకోండి",
     "Select area": "ప్రాంతాన్ని ఎంచుకోండి",
@@ -682,6 +707,11 @@ const extraAppTextTranslations = <String, Map<String, String>>{
     '/piece': '/పీస్',
   },
   'bn': {
+    "Enter your email address.": "আপনার ইমেল ঠিকানা লিখুন।",
+    "Enter the salary you expect.": "আপনি কত বেতন আশা করেন তা লিখুন।",
+    "Choose at least one skill of your work.": "আপনার কাজের অন্তত একটি দক্ষতা বেছে নিন।",
+    "Enter your experience in years. Enter 0 if you are new.": "আপনার অভিজ্ঞতা বছরে লিখুন। নতুন হলে 0 লিখুন।",
+    "New to this work? Enter 0.": "এই কাজে নতুন? 0 লিখুন।",
     "Use \"{text}\"": "\"{text}\" ব্যবহার করুন",
     "Select city first": "আগে শহর বেছে নিন",
     "Select area": "এলাকা বেছে নিন",

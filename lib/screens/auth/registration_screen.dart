@@ -1,5 +1,8 @@
 part of '../../main.dart';
 
+bool _looksLikeEmail(String text) =>
+    RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(text.trim());
+
 class RegistrationPage extends StatefulWidget {
   const RegistrationPage({super.key, this.api});
   final WorkerApiService? api;
@@ -36,7 +39,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
   bool openingDigilocker = false;
   int travelRadiusKm = 15;
   bool submitting = false;
-  String education = '10th Pass';
+  String? education;
   final selectedLanguages = <String>{'Hindi'};
   final selectedSkills = <String>{};
   List<String> skills = [];
@@ -353,26 +356,48 @@ class _RegistrationPageState extends State<RegistrationPage> {
       if (steps.contains(1)) ...[
         if (selectedState == null) 'State',
         if (selectedCity == null) 'City / District',
+        if ((area ?? '').trim().isEmpty) 'Area / Mohalla',
       ],
       if (steps.contains(2) && selectedLanguages.isEmpty) 'language',
+      if (steps.contains(3) && education == null) 'Education',
       if (steps.contains(4) &&
           selectedSkills.isEmpty &&
           selectedCategory == null)
         'skill/category',
     ];
-    if (missing.isEmpty) return true;
-    _showError(
-      context.trArgs('Please select: {fields}.', {
-        'fields': missing.map(context.tr).join(', '),
-      }),
-    );
-    return false;
+    if (missing.isNotEmpty) {
+      _showError(
+        context.trArgs('Please select: {fields}.', {
+          'fields': missing.map(context.tr).join(', '),
+        }),
+      );
+      return false;
+    }
+    if (steps.contains(0) && !_looksLikeEmail(emailController.text)) {
+      _showError('Enter your email address.');
+      return false;
+    }
+    if (steps.contains(4)) {
+      if (selectedSkills.isEmpty) {
+        _showError('Choose at least one skill of your work.');
+        return false;
+      }
+      // 0 is an answer (new to the work), an empty box is not.
+      if (int.tryParse(experienceController.text) == null) {
+        _showError('Enter your experience in years. Enter 0 if you are new.');
+        return false;
+      }
+      if ((num.tryParse(wageController.text) ?? 0) <= 0) {
+        _showError('Enter the salary you expect.');
+        return false;
+      }
+    }
+    return true;
   }
 
   Map<String, dynamic> _person() => {
     'name': nameController.text.trim(),
-    if (emailController.text.trim().isNotEmpty)
-      'email': emailController.text.trim(),
+    'email': emailController.text.trim(),
     'gender': gender!.toLowerCase(),
   };
 
@@ -426,6 +451,9 @@ class _RegistrationPageState extends State<RegistrationPage> {
           !WorkerProfileModel.isStandInName(name)) {
         nameController.text = name;
       }
+      if (emailController.text.isEmpty) {
+        emailController.text = data['email']?.toString().trim() ?? '';
+      }
       gender ??= [
         'Male',
         'Female',
@@ -441,14 +469,26 @@ class _RegistrationPageState extends State<RegistrationPage> {
           ..addAll(savedLanguages.map((item) => item.toString()));
       }
       kycNeeded = data['kyc_needed'] != false;
-      // Everything but the KYC was saved before: straight to it.
+      // Everything but the KYC was saved before: straight to it, or to the
+      // work step while a skill or the experience is missing there.
       if (step == 0 &&
           data['kyc_needed'] == true &&
           !WorkerProfileModel(data).detailsUnfinished &&
           gender != null &&
+          _looksLikeEmail(emailController.text) &&
           savedLanguages is List &&
           savedLanguages.isNotEmpty) {
-        step = 5;
+        final workMissing =
+            selectedSkills.isEmpty ||
+            data['experience_years'] == null ||
+            data['expected_wage'] == null;
+        step = (data['area']?.toString().trim() ?? '').isEmpty
+            ? 1
+            : data['education'] == null
+            ? 3
+            : workMissing
+            ? 4
+            : 5;
       }
       education = data['education']?.toString() ?? education;
       final years = data['experience_years'];
@@ -551,7 +591,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
     'spoken_languages': selectedLanguages.toList(),
     'education': education,
     'skills': {?selectedCategory, ...selectedSkills}.toList(),
-    'experience_years': int.tryParse(experienceController.text) ?? 0,
+    'experience_years': int.tryParse(experienceController.text),
     if (num.tryParse(wageController.text) != null)
       'expected_wage': num.parse(wageController.text),
     'wage_type': 'monthly',
@@ -561,7 +601,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
   /// The Aadhaar straight from DigiLocker: verified at once, no photo and no
   /// waiting. The profile is saved first, so a try left halfway loses nothing.
   Future<void> _verifyWithDigilocker() async {
-    if (submitting || openingDigilocker || !_complete([0, 1, 2, 4])) return;
+    if (submitting || openingDigilocker || !_complete([0, 1, 2, 3, 4])) return;
     setState(() => openingDigilocker = true);
     try {
       await _saveProfile();
@@ -579,7 +619,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
   /// The Aadhaar number and its photo end the sign-up, for who does not use
   /// DigiLocker. Only the server lets anyone through without them (KYC off).
   Future<void> _finish() async {
-    if (submitting || !_complete([0, 1, 2, 4])) return;
+    if (submitting || !_complete([0, 1, 2, 3, 4])) return;
     final aadhaar = aadhaarController.text.replaceAll(RegExp(r'\D'), '');
     final sendKyc = kycNeeded || aadhaar.isNotEmpty || aadhaarDoc != null;
     if (sendKyc && aadhaar.length != 12) {
@@ -669,7 +709,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
           ),
         ),
         const SizedBox(height: 16),
-        const FieldLabel('Email (optional)'),
+        const FieldLabel('Email'),
         TextField(
           controller: emailController,
           keyboardType: TextInputType.emailAddress,
@@ -987,8 +1027,11 @@ class _RegistrationPageState extends State<RegistrationPage> {
                   TextField(
                     controller: experienceController,
                     keyboardType: TextInputType.number,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(2),
+                    ],
                     decoration: InputDecoration(
-                      hintText: context.tr('0'),
                       suffixText: context.tr('years'),
                     ),
                   ),
@@ -1014,6 +1057,11 @@ class _RegistrationPageState extends State<RegistrationPage> {
               ),
             ),
           ],
+        ),
+        const SizedBox(height: 6),
+        const AppText(
+          'New to this work? Enter 0.',
+          style: TextStyle(color: muted, fontSize: 12),
         ),
       ]);
     }

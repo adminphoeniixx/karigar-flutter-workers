@@ -339,6 +339,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
       if (name.text.trim().isEmpty) 'name',
       if (state == null) 'State',
       if (city == null) 'City / District',
+      if (area.text.trim().isEmpty) 'Area / Mohalla',
+      if (languages.isEmpty) 'language',
+      if (education == null) 'Education',
     ];
     if (missing.isNotEmpty) {
       _error(
@@ -348,14 +351,34 @@ class _EditProfilePageState extends State<EditProfilePage> {
       );
       return;
     }
+    if (!_looksLikeEmail(email.text)) {
+      _error('Enter your email address.');
+      return;
+    }
+    // The category is kept among the skills: it alone is not a skill.
+    final listed = {for (final group in categorySkills.values) ...group};
+    if (!skills.any(
+      (skill) => !categorySkills.containsKey(skill) || listed.contains(skill),
+    )) {
+      _error('Choose at least one skill of your work.');
+      return;
+    }
+    if (int.tryParse(experience.text) == null) {
+      _error('Enter your experience in years. Enter 0 if you are new.');
+      return;
+    }
+    if ((num.tryParse(wage.text) ?? 0) <= 0) {
+      _error('Enter the salary you expect.');
+      return;
+    }
     setState(() => saving = true);
     try {
       final values = <String, dynamic>{
         'address': address.text.trim(),
         'name': name.text.trim(),
-        if (email.text.trim().isNotEmpty) 'email': email.text.trim(),
+        'email': email.text.trim(),
         'skills': skills,
-        'experience_years': int.tryParse(experience.text) ?? 0,
+        'experience_years': int.tryParse(experience.text),
         'education': education,
         'spoken_languages': languages,
         'bio': bio.text.trim(),
@@ -687,7 +710,16 @@ class _EditProfilePageState extends State<EditProfilePage> {
               TextField(
                 controller: experience,
                 keyboardType: TextInputType.number,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(2),
+                ],
                 decoration: InputDecoration(suffixText: context.tr('years')),
+              ),
+              const SizedBox(height: 6),
+              const AppText(
+                'New to this work? Enter 0.',
+                style: TextStyle(color: muted, fontSize: 12),
               ),
               const SizedBox(height: 14),
               SwitchListTile(

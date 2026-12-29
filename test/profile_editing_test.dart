@@ -9,8 +9,11 @@ class EditableProfileApi extends WorkerApiService {
   @override
   Future<WorkerProfileModel> profile() async => WorkerProfileModel({
     'name': 'Aman',
+    'email': 'aman@example.com',
     'expected_wage': 800,
     'wage_type': 'daily',
+    'experience_years': 4,
+    'education': '10th Pass',
     'skills': ['Plumbing'],
     'spoken_languages': ['Hindi'],
     'address': '12, Main Road, 302001',
@@ -27,6 +30,10 @@ class EditableProfileApi extends WorkerApiService {
   @override
   Future<List<String>> cities(String state) async =>
       state == 'Gujarat' ? ['Surat'] : ['Jaipur'];
+  @override
+  Future<List<Map<String, dynamic>>> areas(String state, String city) async => [
+    {'name': 'Adajan', 'latitude': 21.19, 'longitude': 72.79},
+  ];
   @override
   Future<WorkerProfileModel> updateProfile(Map<String, dynamic> values) async {
     saved = values;
@@ -85,6 +92,16 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Surat').last);
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Select area'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Select area'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Adajan').last);
+    await tester.pumpAndSettle();
     FocusManager.instance.primaryFocus?.unfocus();
     for (var i = 0; i < 3; i++) {
       final scroll = tester.state<ScrollableState>(
@@ -103,6 +120,7 @@ void main() {
     expect(api.saved?['address'], '24, New Road, Near School, 395001');
     expect(api.saved?['state'], 'Gujarat');
     expect(api.saved?['city'], 'Surat');
+    expect(api.saved?['area'], 'Adajan');
     expect(tester.takeException(), isNull);
   });
 

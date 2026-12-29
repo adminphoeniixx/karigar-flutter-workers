@@ -60,6 +60,7 @@ Future<void> next(WidgetTester tester) async {
 
 Future<void> fillName(WidgetTester tester) async {
   await tester.enterText(find.byType(TextField).first, 'Ramesh Kumar');
+  await tester.enterText(find.byType(TextField).at(1), 'ramesh@example.com');
   await tester.tap(find.text('Male'));
   await tester.pumpAndSettle();
 }
@@ -72,8 +73,11 @@ void main() {
           api: ReferenceApi({
             'name': 'Ramesh Kumar',
             'gender': 'male',
+            'email': 'ramesh@example.com',
             'state': 'Rajasthan',
             'city': 'Jaipur',
+            'area': 'Sanganer',
+            'education': '10th Pass',
           }),
         ),
       ),
@@ -125,11 +129,19 @@ void main() {
     await next(tester);
     expect(find.text("What's your name?"), findsOneWidget);
     await fillName(tester);
+    await tester.enterText(find.byType(TextField).at(1), '');
+    await next(tester);
+    expect(find.text('Enter your email address.'), findsOneWidget);
+    await fillName(tester);
     await next(tester);
     await next(tester);
     expect(find.text('Where do you want to work?'), findsOneWidget);
     // The name is saved before the place is asked.
-    expect(api.updates.single, {'name': 'Ramesh Kumar', 'gender': 'male'});
+    expect(api.updates.single, {
+      'name': 'Ramesh Kumar',
+      'email': 'ramesh@example.com',
+      'gender': 'male',
+    });
     await tester.tap(find.text('Select state'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Rajasthan').last);
@@ -137,6 +149,13 @@ void main() {
     await tester.tap(find.text('Select city'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Jaipur').last);
+    await tester.pumpAndSettle();
+    // The area is asked for too.
+    await next(tester);
+    expect(find.text('Where do you want to work?'), findsOneWidget);
+    await tester.tap(find.text('Select area'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Amer').last);
     await tester.pumpAndSettle();
     await next(tester);
     expect(find.text('Which languages do you speak?'), findsOneWidget);
@@ -152,8 +171,13 @@ void main() {
     final api = ReferenceApi({
       'name': 'Ramesh Kumar',
       'gender': 'male',
+      'email': 'ramesh@example.com',
       'state': 'Rajasthan',
       'city': 'Jaipur',
+      'area': 'Sanganer',
+      'education': '10th Pass',
+      'experience_years': 3,
+      'expected_wage': 18000,
       'skills': ['Mobile Repair'],
       'spoken_languages': ['Hindi'],
     });
@@ -174,7 +198,11 @@ void main() {
   });
 
   testWidgets('state, city and area are found by typing', (tester) async {
-    final api = ReferenceApi({'name': 'Ramesh Kumar', 'gender': 'male'});
+    final api = ReferenceApi({
+      'name': 'Ramesh Kumar',
+      'email': 'ramesh@example.com',
+      'gender': 'male',
+    });
     await tester.pumpWidget(MaterialApp(home: RegistrationPage(api: api)));
     await tester.pumpAndSettle();
     await next(tester);
@@ -251,8 +279,13 @@ void main() {
     final api = ReferenceApi({
       'name': 'Ramesh Kumar',
       'gender': 'male',
+      'email': 'ramesh@example.com',
       'state': 'Rajasthan',
       'city': 'Jaipur',
+      'area': 'Sanganer',
+      'education': '10th Pass',
+      'experience_years': 3,
+      'expected_wage': 18000,
       'skills': ['Tailoring', 'Cutting'],
     }, true);
     await tester.pumpWidget(MaterialApp(home: RegistrationPage(api: api)));
@@ -307,6 +340,53 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('education, a skill, experience and salary are compulsory', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final api = ReferenceApi({
+      'name': 'Ramesh Kumar',
+      'gender': 'male',
+      'email': 'ramesh@example.com',
+      'state': 'Rajasthan',
+      'city': 'Jaipur',
+      'area': 'Sanganer',
+      'skills': ['Tailoring'],
+      'spoken_languages': ['Hindi'],
+    }, true);
+    await tester.pumpWidget(MaterialApp(home: RegistrationPage(api: api)));
+    await tester.pumpAndSettle();
+    Future<void> stopped(String message) async {
+      await next(tester);
+      expect(find.text(message), findsOneWidget);
+      ScaffoldMessenger.of(
+        tester.element(find.text('Continue')),
+      ).clearSnackBars();
+      await tester.pumpAndSettle();
+    }
+
+    for (var i = 0; i < 3; i++) {
+      await next(tester);
+    }
+    await stopped('Please select: Education.');
+    await tester.tap(find.text('10th Pass'));
+    await tester.pumpAndSettle();
+    await next(tester);
+    // The category alone is not a skill.
+    await stopped('Choose at least one skill of your work.');
+    await tester.tap(find.text('Cutting'));
+    await tester.pumpAndSettle();
+    await stopped('Enter your experience in years. Enter 0 if you are new.');
+    await tester.enterText(find.byType(TextField).at(0), '0');
+    await stopped('Enter the salary you expect.');
+    await tester.enterText(find.byType(TextField).at(1), '18000');
+    await next(tester);
+    expect(find.text('Verify with DigiLocker'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('only the KYC left: sign-up opens on it', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -314,12 +394,17 @@ void main() {
           api: ReferenceApi({
             'name': 'Ramesh Kumar',
             'gender': 'male',
+            'email': 'ramesh@example.com',
             'state': 'Rajasthan',
             'city': 'Jaipur',
-            'skills': ['Tailoring'],
+            'area': 'Sanganer',
+            'education': '10th Pass',
+            'skills': ['Tailoring', 'Cutting'],
+            'experience_years': 0,
+            'expected_wage': 18000,
             'spoken_languages': ['Hindi'],
             'kyc_needed': true,
-          }),
+          }, true),
         ),
       ),
     );
@@ -333,6 +418,10 @@ void main() {
     final done = {
       'state': 'Rajasthan',
       'city': 'Jaipur',
+      'area': 'Sanganer',
+      'education': '10th Pass',
+      'experience_years': 3,
+      'expected_wage': 18000,
       'skills': ['Tailor'],
     };
     expect(WorkerProfileModel(done).signUpUnfinished, isFalse);
